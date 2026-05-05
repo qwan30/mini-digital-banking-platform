@@ -13,6 +13,12 @@ Format per entry:
 
 ---
 
+## 2026-05-05 15:44 — [T1.2.4] `@WebMvcTest` did not register a test-source `ProbeController`, all requests fell through to 500
+- **Symptom:** Six of seven `GlobalExceptionHandlerTest` cases failed with `Status expected:<400/403/404/409/422> but was:<500>`. Stack trace showed `ResourceHttpRequestHandler.handleRequest` was the dispatch target — meaning the request was routed to Spring's default static-resource handler rather than `ProbeController`.
+- **Root cause:** `@WebMvcTest(controllers = ProbeController.class)` filters component registration to the named controller, but in our setup it never registered the test-source `ProbeController` bean (likely because the slice's `TypeExcludeFilter` plus the absence of a top-level `@SpringBootConfiguration` in the controller module caused the controller scan to come up empty).
+- **Fix:** Switched the test to `@SpringBootTest(classes = {TestApplication.class, ProbeController.class, GlobalExceptionHandler.class})` plus `@AutoConfigureMockMvc`, with `spring.autoconfigure.exclude` for `SecurityAutoConfiguration` to keep the test cheap. With explicit class enumeration the controller, advice, and mocked `ProbeService` all wire correctly and exception handlers fire as expected.
+- **Commit:** `[T1.2.4] add GlobalExceptionHandler + ApiResponses helper, all advice mappings test-covered`
+
 ## 2026-05-05 15:35 — [T1.2.1] `Instant` serialized as epoch number, not ISO-8601, in unit test
 - **Symptom:** `ApiResponseTest.successEnvelopeSerializesDataAndMeta` failed: `expected "2026-05-01T10:00:00Z" but was "1.7776296E9"`.
 - **Root cause:** Standalone `ObjectMapper` with only `JavaTimeModule` registered still defaults to `WRITE_DATES_AS_TIMESTAMPS=true`. Spring Boot disables this globally via `JacksonAutoConfiguration`, but unit tests construct their own mapper.
