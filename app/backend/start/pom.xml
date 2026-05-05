@@ -13,5 +13,28 @@
 
     <artifactId>minibank-start</artifactId>
     <name>Mini Digital Banking Platform — Start</name>
-    <description>Spring Boot bootstrap module — main class, profiles, deployable JAR.</description>
+    <description>Spring Boot bootstrap module — main class, profile-specific config, deployable JAR.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.minibank</groupId>
+            <artifactId>minibank-domain</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.minibank</groupId>
+            <artifactId>minibank-application</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.minibank</groupId>
+            <artifactId>minibank-infrastructure</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.minibank</groupId>
+            <artifactId>minibank-controller</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
 </project>

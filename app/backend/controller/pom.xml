@@ -14,4 +14,12 @@
     <artifactId>minibank-controller</artifactId>
     <name>Mini Digital Banking Platform — Controller</name>
     <description>REST controllers, security filters, exception handlers, web DTOs.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.minibank</groupId>
+            <artifactId>minibank-application</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
 </project>

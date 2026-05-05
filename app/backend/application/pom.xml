@@ -14,4 +14,12 @@
     <artifactId>minibank-application</artifactId>
     <name>Mini Digital Banking Platform — Application</name>
     <description>Use cases / services orchestrating domain via ports.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.minibank</groupId>
+            <artifactId>minibank-domain</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
 </project>
