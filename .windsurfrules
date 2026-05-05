@@ -1,0 +1,81 @@
+# Project Context
+- Project: Mini Digital Banking Platform
+- Tech Stack: Java 17, Spring Boot 3.x, PostgreSQL 15+, Maven multi-module
+- Phase 1: Single deployable JAR monolith, domain seams ready for microservice split
+- Design System: Revolut-inspired (see DESIGN.md) — Aeonik Pro + Inter, pill buttons, zero shadows
+
+# Critical Architecture Constraints (NEVER violate)
+- AC-01: Java 17 + Spring Boot 3.x only
+- AC-02: PostgreSQL 15+ relational DB only
+- AC-03: Stateless API, JWT-only authentication
+- AC-04: NEVER use float or double for monetary values — BigDecimal throughout ALL layers
+- AC-05: Phase 1 ships as single deployable JAR
+- AC-06: Open-source dependencies only in Phase 1
+- AC-07: Kafka optional — app must work without it
+
+# Security Rules
+- All protected endpoints require JWT Bearer token via Spring Security filter chain
+- Verify resource ownership on every request (user can only access their own accounts/transactions)
+- Use @Transactional + pessimistic row locks for balance updates
+- Implement idempotency: check IdempotencyLog before executing transfers, replay same response for duplicates
+- NEVER log sensitive data (passwords, PINs, full card numbers, JWT secrets)
+- Use structured SLF4J JSON logging with correlationId propagated via MDC
+
+# Code Quality Rules
+- Package-by-module structure; no cross-module direct class references
+- Service layer must be fully unit-testable without a running DB (use repository interfaces + Mockito)
+- Use constructor injection only; no @Autowired on fields
+- Return consistent API response envelopes (success/error wrappers)
+- All REST controllers must have @Valid on request bodies with DTO validation annotations
+- Use BigDecimal for ALL monetary fields in entities, DTOs, and calculations
+- Use Optional<> instead of null returns from repository/service methods
+- All public methods must have Javadoc explaining contract, parameters, and exceptions
+
+# Testing Rules
+- Every service class must have unit tests with Mockito
+- Every controller must have @WebMvcTest or integration tests
+- Integration tests use @SpringBootTest with Testcontainers for PostgreSQL
+- Use @Transactional on test methods to roll back after each test
+- Cover edge cases: insufficient balance, concurrent transfers, idempotency key collision
+
+# Naming & Formatting
+- Classes: PascalCase
+- Methods/variables: camelCase
+- Constants: UPPER_SNAKE_CASE
+- Package naming: com.minibank.{module}.{layer} (e.g., com.minibank.account.infrastructure.repository)
+- DTO suffix: Request/Response/Command/Query suffixes
+- Entity suffix: no suffix (e.g., Account, Transaction)
+- Repository suffix: {Entity}Repository
+- Service suffix: {Entity}Service or {UseCase}Service
+- Controller suffix: {Entity}Controller
+
+# Database Rules
+- Use Flyway or Liquibase for schema migrations — no manual DDL
+- Migration scripts must be versioned: V{version}__{description}.sql
+- Column names: snake_case in DB, camelCase in entities with @Column
+- Indexes must be defined via migration scripts, not @Index annotations
+- Foreign keys allowed but enforce via migrations, not JPA @JoinColumn cascade
+- Use UUID or Snowflake IDs for primary keys — no auto-increment for distributed readiness
+
+# Logging & Observability
+- Use SLF4J with Logback structured JSON output
+- Every request must log: correlationId, userId (if authenticated), endpoint, duration
+- Log levels: ERROR for exceptions, WARN for business rule violations, INFO for transfers, DEBUG for queries
+- Never log request/response bodies at INFO or higher
+
+# Design System Reference (UI layer)
+- Display font: Aeonik Pro weight 500 (never bold)
+- Body font: Inter with positive letter-spacing (0.16px–0.24px)
+- Buttons: pill shape (9999px radius), padding 14px 32px
+- Primary dark: #191c1f, light surface: #f4f4f4
+- Semantic colors: blue #494fdf, danger #e23b4a, success teal #00a87e
+- Zero shadows — flat surfaces only
+
+# When Generating Code
+- Prefer interfaces over concrete implementations for services and repositories
+- Use Records for DTOs/immutables when possible (Java 17+)
+- Use Stream API and Optional over null checks and loops
+- Keep methods under 30 lines
+- One class per file, except small nested Records
+- Always add @Valid on controller request parameters
+- Always handle exceptions with @ControllerAdvice returning standardized error responses

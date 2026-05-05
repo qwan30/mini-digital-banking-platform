@@ -8,7 +8,7 @@
 | Project   | Mini Digital Banking Platform              |
 | Version   | 1.0                                        |
 | Status    | Draft Done                                 |
-| Author    | [Your Name]                                |
+| Author    | [Author Name]                                |
 | Date      | 2026-05-01                                 |
 
 ---
@@ -17,8 +17,8 @@
 
 | Version | Date       | Author      | Changes                          |
 |---------|------------|-------------|----------------------------------|
-| 0.1     | 2026-05-01 | [Your Name] | Initial draft                    |
-| 1.0     | 2026-05-01 | [Your Name] | Full Test Plan — all sections    |
+| 0.1     | 2026-05-01 | [Author Name] | Initial draft                    |
+| 1.0     | 2026-05-01 | [Author Name] | Full Test Plan — all sections    |
 
 ---
 
@@ -378,6 +378,8 @@ Integration tests load the full Spring context and test against a real PostgreSQ
 
 These are the most important tests for a banking system — and the ones most candidates forget.
 
+> **Testing approach note:** Concurrency tests (`TC-200`–`TC-202`) use `TestRestTemplate` to fire real HTTP requests against the running server. `MockMvc` is single-threaded and does not exercise the servlet container's request dispatch thread pool, so it cannot reliably reproduce race conditions. For all other integration tests, `MockMvc` is preferred for speed and isolation.
+
 ### 6.1 TC-200 — Concurrent Withdrawals: No Negative Balance
 
 **Scenario:** Two threads simultaneously withdraw from the same account that only has enough balance for one withdrawal.
@@ -399,7 +401,7 @@ void withdraw_concurrentRequests_balanceNeverGoesNegative() throws InterruptedEx
     for (int i = 0; i < threadCount; i++) {
         executor.submit(() -> {
             try {
-                restTemplate.postForEntity(
+                testRestTemplate.postForEntity(
                     "/api/v1/accounts/" + accountId + "/withdraw",
                     Map.of("amount", "100000.00"), Object.class);
                 successCount.incrementAndGet();
@@ -530,6 +532,7 @@ void transfer_sameIdempotencyKey_concurrentRequests_noDoubleCharge()
 | TC-309 | Health endpoint is accessible without token                   | 200      | Public endpoint; no auth needed                        |
 | TC-310 | API response never contains `password` field                  | Any      | Parse all response bodies; assert no `password` key    |
 | TC-311 | SQL injection attempt in `email` field on register            | 400      | Treated as invalid input; no DB error surfaced          |
+| TC-312 | Token signed with rotated (old) secret returns 401            | 401      | `UNAUTHORIZED` — verifies secret rotation handling      |
 
 ---
 
@@ -589,6 +592,8 @@ JaCoCo is configured in `pom.xml` to enforce minimum coverage as a CI gate. Buil
 ### 9.1 Builder / Factory Pattern
 
 All test data is created via builder methods, not raw constructors, to make tests resilient to entity field changes.
+
+> **Implementation note:** If Lombok is not used, replace builder methods with either Java Records (for DTOs) or factory methods (for JPA entities). The builder pattern shown below assumes Lombok `@Builder`; adapt to your chosen construction style.
 
 ```java
 // TestDataFactory.java (shared across all test classes)

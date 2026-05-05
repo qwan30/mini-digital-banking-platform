@@ -8,7 +8,7 @@
 | Project   | Mini Digital Banking Platform              |
 | Version   | 1.0                                        |
 | Status    | Draft Done                                 |
-| Author    | [Your Name]                                |
+| Author    | [Author Name]                                |
 | Date      | 2026-05-01                                 |
 
 ---
@@ -17,8 +17,8 @@
 
 | Version | Date       | Author      | Changes                                        |
 |---------|------------|-------------|------------------------------------------------|
-| 0.1     | 2026-05-01 | [Your Name] | Initial draft                                  |
-| 1.0     | 2026-05-01 | [Your Name] | Full CI/CD + Deployment — all sections complete |
+| 0.1     | 2026-05-01 | [Author Name] | Initial draft                                  |
+| 1.0     | 2026-05-01 | [Author Name] | Full CI/CD + Deployment — all sections complete |
 
 ---
 

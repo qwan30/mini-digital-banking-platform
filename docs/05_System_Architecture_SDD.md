@@ -8,7 +8,7 @@
 | Project   | Mini Digital Banking Platform              |
 | Version   | 1.0                                        |
 | Status    | Draft Done                                 |
-| Author    | [Your Name]                                |
+| Author    | [Author Name]                                |
 | Date      | 2026-05-01                                 |
 
 ---
@@ -17,8 +17,8 @@
 
 | Version | Date       | Author      | Changes                                    |
 |---------|------------|-------------|--------------------------------------------|
-| 0.1     | 2026-05-01 | [Your Name] | Initial draft                              |
-| 1.0     | 2026-05-01 | [Your Name] | Full SDD — C4 model, flows, ADRs complete  |
+| 0.1     | 2026-05-01 | [Author Name] | Initial draft                              |
+| 1.0     | 2026-05-01 | [Author Name] | Full SDD — C4 model, flows, ADRs complete  |
 
 ---
 
@@ -27,14 +27,15 @@
 1. [Architecture Goals & Constraints](#1-architecture-goals--constraints)
 2. [System Context — C4 Level 1](#2-system-context--c4-level-1)
 3. [Container Diagram — C4 Level 2](#3-container-diagram--c4-level-2)
-4. [Component Diagram — C4 Level 3](#4-component-diagram--c4-level-3)
-5. [Key Sequence Flows](#5-key-sequence-flows)
-6. [State Machines](#6-state-machines)
-7. [Technology Stack](#7-technology-stack)
-8. [Database Design](#8-database-design)
-9. [Security Architecture](#9-security-architecture)
-10. [Scalability & Resilience](#10-scalability--resilience)
-11. [Architecture Decision Records (ADR)](#11-architecture-decision-records)
+4. [Project Structure — Multi-Module Maven Architecture](#4-project-structure--multi-module-maven-architecture)
+5. [Component Diagram — C4 Level 3](#5-component-diagram--c4-level-3)
+6. [Key Sequence Flows](#6-key-sequence-flows)
+7. [State Machines](#7-state-machines)
+8. [Technology Stack](#8-technology-stack)
+9. [Database Design](#9-database-design)
+10. [Security Architecture](#10-security-architecture)
+11. [Scalability & Resilience](#11-scalability--resilience)
+12. [Architecture Decision Records (ADR)](#12-architecture-decision-records)
 
 ---
 
@@ -166,38 +167,244 @@
 
 ---
 
-## 4. Component Diagram — C4 Level 3
+## 4. Project Structure — Multi-Module Maven Architecture
 
-### 4.1 User Module
+### 4.1 Maven Module Layout
+
+Following the **hospital-management-system** architecture pattern, this project is organized as **5 independent Maven modules** for clean separation of concerns:
 
 ```
-┌────────────────────── user-module ───────────────────────────┐
-│                                                               │
-│  ┌──────────────────┐      ┌──────────────────────────────┐  │
-│  │  AuthController  │─────►│      AuthService             │  │
-│  │  POST /register  │      │  register(), login()         │  │
-│  │  POST /login     │      └───────────┬──────────────────┘  │
-│  └──────────────────┘                  │                      │
-│                                        │                      │
-│  ┌──────────────────┐      ┌───────────▼──────────────────┐  │
-│  │  UserController  │─────►│      UserService             │  │
-│  │  GET /users/me   │      │  findById(), getProfile()    │  │
-│  └──────────────────┘      └───────────┬──────────────────┘  │
-│                                        │                      │
-│                             ┌──────────▼──────────────────┐  │
-│                             │      UserRepository          │  │
-│                             │  (JpaRepository<User, UUID>) │  │
-│                             └─────────────────────────────-┘  │
-└───────────────────────────────────────────────────────────────┘
+mini-digital-banking-platform/
+├── pom.xml                          ← Parent POM (aggregator)
+│
+├── domain/                          ← Layer 1: Domain Models
+│   ├── pom.xml
+│   └── src/main/java/com/minibank/core/
+│       ├── user/
+│       │   └── domain/ (User aggregate, UserEvents)
+│       ├── account/
+│       │   └── domain/ (Account aggregate, value objects)
+│       └── transaction/
+│           └── domain/ (Transfer aggregate, TransferCommand, TransferCompleted)
+│
+├── infrastructure/                  ← Layer 2: Data Access & External Services
+│   ├── pom.xml
+│   └── src/main/java/com/minibank/core/
+│       ├── user/
+│       │   └── infrastructure/ (UserRepository, UserEntity, JPA)
+│       ├── account/
+│       │   └── infrastructure/ (AccountRepository, AccountEntity, JPA)
+│       ├── transaction/
+│       │   └── infrastructure/ (TransferRepository, IdempotencyLogRepository)
+│       └── shared/
+│           └── infrastructure/ (Database config, Flyway migrations)
+│
+├── application/                     ← Layer 3: Business Logic & Use Cases
+│   ├── pom.xml
+│   └── src/main/java/com/minibank/core/
+│       ├── user/
+│       │   └── application/ (AuthService, UserService)
+│       ├── account/
+│       │   └── application/ (AccountService)
+│       └── transaction/
+│           └── application/ (TransferService ⭐ CORE LOGIC)
+│
+├── controller/                      ← Layer 4: REST API & Presentation
+│   ├── pom.xml
+│   └── src/main/java/com/minibank/
+│       ├── api/
+│       │   ├── auth/
+│       │   │   └── AuthController
+│       │   ├── accounts/
+│       │   │   └── AccountController
+│       │   └── transactions/
+│       │       └── TransferController
+│       └── shared/
+│           ├── config/ (Spring Security, OpenAPI)
+│           ├── exception/ (Global exception handler)
+│           └── utils/ (Validation, DTOs)
+│
+└── start/                          ← Layer 5: Spring Boot Application Entry Point
+    ├── pom.xml
+    ├── src/main/java/com/minibank/MinibanApplication.java
+    ├── src/main/resources/
+    │   ├── application.yml
+    │   ├── application-dev.yml
+    │   └── application-prod.yml
+    └── Dockerfile
 ```
+
+### 4.2 Dependency Flow
+
+**Unidirectional dependency graph (no circular dependencies):**
+
+```
+controller/ 
+    ↓ depends on
+application/
+    ↓ depends on
+domain/
+    (no external dependencies)
+
+infrastructure/
+    ↓ depends on
+domain/
+
+start/
+    ↓ depends on
+    ├─ controller/
+    ├─ application/
+    ├─ infrastructure/
+    └─ domain/
+```
+
+### 4.3 Why This Structure?
+
+| Benefit | Rationale |
+|---------|-----------|
+| **Single Responsibility** | Each module has one clear purpose |
+| **Testability** | Domain layer testable without DB; service layer testable with mocks |
+| **Reusability** | Infrastructure can be swapped (e.g., JPA → MongoDB) |
+| **Microservice Ready** | Phase 2 split: each service inherits same structure |
+| **Parallel Development** | Teams can work on different modules independently |
+
+---
+
+## 5. Component Diagram — C4 Level 3
+
+### 5.1 User Module Components
+
+```
+┌──────────────────────── controller/ ──────────────────────────┐
+│  ┌──────────────────┐      REST Endpoints                     │
+│  │  AuthController  │─────►  POST /auth/register              │
+│  │                  │      POST /auth/login                   │
+│  └────────┬─────────┘                                         │
+└───────────┼──────────────────────────────────────────────────┘
+            │ calls
+┌───────────▼──────────── application/ ──────────────────────────┐
+│  ┌──────────────────┐                                          │
+│  │  AuthService     │  register(email, password, fullName)     │
+│  │                  │  login(email, password)                  │
+│  │  UserService     │  getUserProfile(userId)                  │
+│  └────────┬─────────┘                                          │
+└───────────┼──────────────────────────────────────────────────┘
+            │ implements business logic using
+┌───────────▼──────────── domain/ ──────────────────────────────┐
+│  ┌──────────────────┐                                         │
+│  │  User (Aggregate)│  userId, email, passwordHash, fullName  │
+│  │  UserEvent       │  UserRegistered, UserLoggedIn           │
+│  └────────────────────────────────────────────────────────────┘
+└──────────────────────────────────────────────────────────────┘
+            ↑ persisted by
+┌───────────┴──────────── infrastructure/ ───────────────────────┐
+│  ┌──────────────────┐                                         │
+│  │  UserRepository  │  findByEmail(), save(), findById()      │
+│  │  UserEntity      │  JPA mapping to `users` table           │
+│  └────────┬─────────┘                                         │
+└───────────┼──────────────────────────────────────────────────┘
+            │ queries
+┌───────────▼──────────────────────────────────────────────────┐
+│  PostgreSQL Table: `users`                                   │
+│  - id (UUID primary key)                                     │
+│  - email (unique)                                            │
+│  - password_hash (bcrypt)                                    │
+│  - full_name                                                 │
+│  - created_at, updated_at                                    │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### 5.2 Transaction Module Components (CORE)
+
+```
+┌──────────────────────── controller/ ──────────────────────────┐
+│  ┌──────────────────┐                                         │
+│  │TransferController│─────►  POST /api/transactions/transfer  │
+│  └────────┬─────────┘                                         │
+└───────────┼──────────────────────────────────────────────────┘
+            │ calls
+┌───────────▼──────────── application/ ──────────────────────────┐
+│  ┌──────────────────────────────────────┐                     │
+│  │    TransferService (Core Logic ⭐)   │                     │
+│  │                                      │                     │
+│  │  @Transactional(                     │                     │
+│  │    isolation=SERIALIZABLE,           │                     │
+│  │    propagation=REQUIRED              │                     │
+│  │  )                                   │                     │
+│  │  transfer(TransferCommand):          │                     │
+│  │    1. Check idempotency log          │                     │
+│  │    2. Lock both accounts (pessimistic)│                     │
+│  │    3. Verify balance sufficiency     │                     │
+│  │    4. Debit source, credit target    │                     │
+│  │    5. Record in idempotency log      │                     │
+│  │    6. Publish TransferCompleted event│                     │
+│  │                                      │                     │
+│  └────────┬─────────────────────────────┘                     │
+└───────────┼──────────────────────────────────────────────────┘
+            │ implements
+┌───────────▼──────────── domain/ ──────────────────────────────┐
+│  ┌──────────────────────────────────────┐                     │
+│  │  Transfer (Aggregate Root)           │                     │
+│  │  - transferId: UUID                  │                     │
+│  │  - fromAccountId: UUID               │                     │
+│  │  - toAccountId: UUID                 │                     │
+│  │  - amount: BigDecimal                │                     │
+│  │  - status: PENDING | SUCCESS | FAILED│                     │
+│  │                                      │                     │
+│  │  TransferCommand (Command)           │                     │
+│  │  - fromAccountId, toAccountId, amount│                     │
+│  │  - idempotencyKey: String            │                     │
+│  │                                      │                     │
+│  │  TransferCompleted (Domain Event)    │                     │
+│  │  - transferId, fromId, toId, amount  │                     │
+│  │  - completedAt: Instant              │                     │
+│  │                                      │                     │
+│  │  IdempotencyKey (Value Object)       │                     │
+│  │  - ensures safe retries              │                     │
+│  └──────────────────────────────────────┘                     │
+└──────────────────────────────────────────────────────────────┘
+            ↑ persisted by
+┌───────────┴──────────── infrastructure/ ───────────────────────┐
+│  ┌──────────────────────────────────────┐                     │
+│  │  TransferRepository                  │                     │
+│  │  - findByIdForUpdate() [pessimistic] │                     │
+│  │  - save()                            │                     │
+│  │                                      │                     │
+│  │  IdempotencyLogRepository            │                     │
+│  │  - findByKey()                       │                     │
+│  │  - save()                            │                     │
+│  │                                      │                     │
+│  │  TransferEntity, IdempotencyLogEntity│                     │
+│  │  - JPA mappings                      │                     │
+│  │  - Database constraints              │                     │
+│  │                                      │                     │
+│  │  @Lock(LockModeType.PESSIMISTIC_WRITE)│                     │
+│  │  - Acquired at repository level      │                     │
+│  │                                      │                     │
+│  └────────┬─────────────────────────────┘                     │
+└───────────┼──────────────────────────────────────────────────┘
+            │ queries with locking
+┌───────────▼──────────────────────────────────────────────────┐
+│  PostgreSQL Tables:                                          │
+│  - accounts (with balance LOCKED during transfer)            │
+│  - transactions (audit trail)                                │
+│  - idempotency_log (duplicate detection)                     │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### 5.3 Module Dependency Graph
 
 | Component          | Interface            | Responsibility                                      | Dependencies                   |
 |--------------------|----------------------|-----------------------------------------------------|--------------------------------|
-| `AuthController`   | REST (`/auth/*`)     | Parse request, delegate to service, return response | `AuthService`                  |
-| `UserController`   | REST (`/users/me`)   | Resolve caller identity, return profile             | `UserService`                  |
-| `AuthService`      | Java interface       | Register user, validate credentials, issue JWT      | `UserRepository`, `JwtService`, `PasswordEncoder` |
-| `UserService`      | Java interface       | Load user by ID, enforce ownership                  | `UserRepository`               |
-| `JwtService`       | Java class           | Generate JWT, parse claims, validate expiry         | `jjwt` library                 |
+| `AuthController`   | REST (`/auth/*`)     | Parse request, delegate to service                 | `AuthService`                  |
+| `AuthService`      | Java interface       | Register, login, validate, issue JWT                | `UserRepository`, `JwtProvider`|
+| `User` (Domain)    | Aggregate Root       | User identity, password hash                        | None                           |
+| `UserRepository`   | Spring Data JPA      | CRUD operations on users                            | `UserEntity`, PostgreSQL       |
+| **TransferController** | REST (`/transfer`) | **Parse transfer request, call service**            | **TransferService**            |
+| **TransferService** | Java interface       | **Orchestrate transfer with locking + idempotency** | **TransferRepository, IdempotencyLogRepository** |
+| **Transfer** (Domain) | Aggregate Root     | **Transfer state, amount, accounts**                | None                           |
+| **TransferRepository** | Spring Data JPA  | **Find accounts for update (pessimistic lock)**     | **AccountEntity, PostgreSQL**   |
+| **IdempotencyLogRepository** | Spring Data JPA | **Check/record idempotency keys**                   | **IdempotencyLogEntity**        |
 | `UserRepository`   | JPA interface        | DB CRUD for `users` table                           | PostgreSQL                     |
 
 ---
@@ -265,7 +472,19 @@
 
 ---
 
-## 5. Key Sequence Flows
+### 4.3 Why This Structure?
+
+| Benefit | Rationale |
+|---------|----------|
+| **Single Responsibility** | Each module has one clear purpose |
+| **Testability** | Domain layer testable without DB; service layer testable with mocks |
+| **Reusability** | Infrastructure can be swapped (e.g., JPA → MongoDB) |
+| **Microservice Ready** | Phase 2 split: each service inherits same structure |
+| **Parallel Development** | Teams can work on different modules independently |
+
+---
+
+## 6. Key Sequence Flows
 
 ### 5.1 User Registration
 
@@ -373,7 +592,7 @@ Client         JwtAuthFilter         JwtService        SecurityContext
 
 ---
 
-## 6. State Machines
+## 7. State Machines
 
 ### 6.1 Account Status
 
@@ -435,7 +654,7 @@ Transactions are **immutable** once `COMPLETED`. No UPDATE or DELETE is ever iss
 
 ---
 
-## 7. Technology Stack
+## 8. Technology Stack
 
 | Layer                | Technology              | Version    | Rationale                                                          |
 |----------------------|-------------------------|------------|--------------------------------------------------------------------|
@@ -460,7 +679,7 @@ Transactions are **immutable** once `COMPLETED`. No UPDATE or DELETE is ever iss
 
 ---
 
-## 8. Database Design
+## 9. Database Design
 
 ### 8.1 Entity Relationship Diagram
 
@@ -528,7 +747,7 @@ Transactions are **immutable** once `COMPLETED`. No UPDATE or DELETE is ever iss
 
 ---
 
-## 9. Security Architecture
+## 10. Security Architecture
 
 ### 9.1 Authentication & Authorization Model
 
@@ -573,7 +792,7 @@ Transactions are **immutable** once `COMPLETED`. No UPDATE or DELETE is ever iss
 
 ---
 
-## 10. Scalability & Resilience
+## 11. Scalability & Resilience
 
 ### 10.1 Stateless API Design
 
@@ -635,9 +854,9 @@ Thread B: write balance=900  ← Lost update: should be 800
 | Field       | Detail                                                                                    |
 |-------------|-------------------------------------------------------------------------------------------|
 | **Status**  | Accepted                                                                                  |
-| **Context** | A transfer must debit sender and credit receiver atomically. Concurrent transfers from the same account can cause lost updates without coordination. Two strategies exist: optimistic locking (version column + retry) and pessimistic locking (SELECT FOR UPDATE). |
+| **Context** | A transfer must debit sender and credit receiver atomically. Concurrent transfers from the same account can cause lost updates without coordination. Three strategies exist: (a) optimistic locking (version column + retry), (b) pessimistic locking (`SELECT FOR UPDATE`), and (c) atomic update queries (`UPDATE account SET balance = balance + ?`). The reference repo by Vlad Mihalcea (spring-account-transfer) uses strategy (c) — atomic updates — which avoids locking entirely by pushing arithmetic to a single SQL statement. |
 | **Decision** | Use pessimistic locking (`SELECT FOR UPDATE`) on account balance reads inside the transfer transaction. |
-| **Rationale** | Optimistic locking requires retry logic and produces user-visible errors under contention. For a banking core where correctness is paramount and contention per-account is low (a single user rarely sends two transfers simultaneously), pessimistic locking is simpler, correct, and has negligible performance cost. |
+| **Rationale** | Atomic update queries are elegant for simple increment/decrement but make it difficult to return business-specific errors (e.g., `INSUFFICIENT_BALANCE`) because the `UPDATE` succeeds or fails silently based on a `WHERE` clause, not an explicit balance check. Pessimistic locking allows explicit validation logic: read both accounts with locks, validate sender balance, perform the arithmetic in Java (BigDecimal), save both entities, and commit. This produces clean, testable service code with readable error paths. Optimistic locking was rejected because retry logic adds complexity and user-visible errors under contention. For a banking core where correctness is paramount and contention per-account is low, pessimistic locking is simpler and correct. |
 | **Consequences** | (+) Zero risk of lost update. (+) No retry complexity in service code. (-) Slightly reduced throughput for high-contention accounts (acceptable at this scale). |
 
 ---

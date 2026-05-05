@@ -18,8 +18,8 @@
 
 | Version | Date       | Author      | Changes                                     |
 |---------|------------|-------------|---------------------------------------------|
-| 0.1     | 2026-05-01 | [Your Name] | Initial draft                               |
-| 1.0     | 2026-05-01 | [Your Name] | All endpoints defined — ready for Postman   |
+| 0.1     | 2026-05-01 | [Author Name] | Initial draft                               |
+| 1.0     | 2026-05-01 | [Author Name] | All endpoints defined — ready for Postman   |
 
 ---
 
@@ -148,7 +148,17 @@ For validation errors, `details` is populated:
 | 422    | Unprocessable Entity          | Business rule violation (insufficient balance, etc.)   |
 | 500    | Internal Server Error         | Unhandled exception                                    |
 
-### 1.8 Monetary Amount Rules
+### 1.8 ID Formatting Convention
+
+All resource IDs in request/response bodies are prefixed for readability:
+- `usr_` — User IDs
+- `acc_` — Account IDs
+- `tx_` — Transaction IDs
+- `txg_` — Transfer (group) IDs
+
+> **Implementation note:** Prefixes are applied at the presentation layer via a formatter utility. Internally, IDs are stored as plain UUIDv4 strings without prefixes. The formatter strips prefixes on deserialization and adds them on serialization.
+
+### 1.9 Monetary Amount Rules
 
 - All amounts are `string` in requests/responses (avoids JSON float precision loss)
 - Format: decimal string with exactly 2 decimal places — `"100.00"`, `"0.50"`
@@ -264,7 +274,7 @@ Content-Type: application/json
 | 400    | `VALIDATION_ERROR`    | Missing field                    |
 | 401    | `INVALID_CREDENTIALS` | Wrong email or password          |
 
-> 🔒 Both "wrong email" and "wrong password" return the same `INVALID_CREDENTIALS` — no user enumeration.
+> 🔒 **Security note:** Both "wrong email" and "wrong password" return the same `INVALID_CREDENTIALS` error with identical response body and HTTP 401 status. This prevents user enumeration attacks. The implementation must not distinguish between non-existent email and wrong password.
 
 ---
 
@@ -823,7 +833,7 @@ Complete reference for all error codes the API can return. Use this as the speci
 | `DUPLICATE_EMAIL`            | 409         | Email is already registered                                | POST /auth/register                       |
 | `INSUFFICIENT_BALANCE`       | 422         | Requested amount exceeds available balance                 | POST .../withdraw, POST .../transfer      |
 | `ACCOUNT_NOT_ACTIVE`         | 422         | Account status is SUSPENDED or CLOSED                      | POST .../deposit, withdraw, transfer      |
-| `IDEMPOTENT_REPLAY`          | 200         | Duplicate transfer request; original response returned     | POST /transactions/transfer               |
+| `IDEMPOTENT_REPLAY`          | 200         | *(Not an error)* Duplicate transfer request; original response replayed without re-execution | POST /transactions/transfer |
 | `INTERNAL_ERROR`             | 500         | Unhandled server exception                                 | Any endpoint                              |
 
 ### Error Response Example — Validation
