@@ -237,7 +237,7 @@ Three reference repos live under `reference/`. Read only the cited files before 
   - **Tests:** Security integration tests for no token, valid token, expired token, and malformed token.
   - **Reference:** R2 `AuthTokenFilter.java` and `SecurityConfiguration.java`; copy `OncePerRequestFilter` and `SecurityFilterChain` structure, but route failures through Mini Bank `ApiError`.
 
-- **T1.3.9 — Add `GET /api/v1/users/me`**
+- [x] **T1.3.9 — Add `GET /api/v1/users/me`**
   - **Files:** `UserController`, `UserService.getProfile`
   - **Done when:** Authenticated user can fetch only their profile.
   - **Tests:** 200 with token, 401 without token, no password fields in response.
