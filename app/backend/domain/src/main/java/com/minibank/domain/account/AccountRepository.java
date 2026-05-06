@@ -15,6 +15,9 @@ public interface AccountRepository {
 
     Optional<Account> findById(UUID id);
 
+    /** Find account by ID with a pessimistic write lock for balance mutations. */
+    Optional<Account> findByIdForUpdate(UUID id);
+
     /** Find all accounts owned by the given user. */
     List<Account> findByUserId(UUID userId);
 

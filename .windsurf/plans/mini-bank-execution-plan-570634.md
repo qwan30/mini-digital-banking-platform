@@ -289,38 +289,38 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1.5 — Deposit and Withdraw
 
-- **T1.5.1 — Add transaction domain model**
+- [x] **T1.5.1 — Add transaction domain model**
   - **Files:** `Transaction.java`, `TransactionType.java`
   - **Done when:** Transaction supports DEPOSIT, WITHDRAW, TRANSFER_DEBIT, TRANSFER_CREDIT and immutable balance snapshots.
   - **Tests:** Domain creation tests.
 
-- **T1.5.2 — Add transaction persistence adapter**
+- [x] **T1.5.2 — Add transaction persistence adapter**
   - **Files:** `TransactionRepository` port, `TransactionEntity`, `TransactionJpaRepository`, `TransactionRepositoryAdapter`
   - **Done when:** Transaction rows can be appended and queried by account.
   - **Tests:** `@DataJpaTest` insert and paginated query.
 
-- **T1.5.3 — Add pessimistic lock query for accounts**
+- [x] **T1.5.3 — Add pessimistic lock query for accounts**
   - **Files:** `AccountJpaRepository`, `AccountRepository`, adapter method `findByIdForUpdate`
   - **Done when:** Account lookup for balance mutation uses `@Lock(LockModeType.PESSIMISTIC_WRITE)`.
   - **Tests:** Integration test verifies concurrent mutations serialize and SQL includes row locking where observable.
   - **Reference:** R1 `AccountRepository.java`; read `@Modifying` arithmetic pattern for context, but implement Mini Bank's `@Lock(PESSIMISTIC_WRITE)` strategy.
 
-- **T1.5.4 — Add deposit use case**
+- [x] **T1.5.4 — Add deposit use case**
   - **Files:** `TransactionService.deposit`, `DepositCommand`, `TransactionResponse`
   - **Done when:** Owner deposits positive amount into ACTIVE account, balance increases, and ledger row records before/after balances.
   - **Tests:** Service tests for success, non-owner, inactive account, invalid amount.
 
-- **T1.5.5 — Add deposit endpoint**
+- [x] **T1.5.5 — Add deposit endpoint**
   - **Files:** `TransactionController`, `DepositRequest`
   - **Done when:** `POST /api/v1/accounts/{id}/deposit` returns updated balance and transaction ID.
   - **Tests:** WebMvc tests for 200/400/401/403/404/422.
 
-- **T1.5.6 — Add withdraw use case**
+- [x] **T1.5.6 — Add withdraw use case**
   - **Files:** `TransactionService.withdraw`, `WithdrawCommand`
   - **Done when:** Owner withdraws only if balance is sufficient and account is ACTIVE.
   - **Tests:** Service tests for success, insufficient balance, non-owner, inactive account.
 
-- **T1.5.7 — Add withdraw endpoint**
+- [x] **T1.5.7 — Add withdraw endpoint**
   - **Files:** `WithdrawRequest`, controller method
   - **Done when:** `POST /api/v1/accounts/{id}/withdraw` returns updated balance; insufficient funds returns 422.
   - **Tests:** WebMvc tests for expected statuses.

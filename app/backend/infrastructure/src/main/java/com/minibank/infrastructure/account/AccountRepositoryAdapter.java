@@ -36,6 +36,11 @@ public class AccountRepositoryAdapter implements AccountRepository {
     }
 
     @Override
+    public Optional<Account> findByIdForUpdate(UUID id) {
+        return jpa.findByIdForUpdate(id).map(AccountEntity::toDomain);
+    }
+
+    @Override
     public List<Account> findByUserId(UUID userId) {
         return jpa.findByUserId(userId).stream()
             .map(AccountEntity::toDomain)
