@@ -9,6 +9,7 @@ import { z } from "zod"
 import { Loader2, Eye, EyeOff } from "lucide-react"
 
 import { useAuthStore } from "@/store/auth.store"
+import { loginApi } from "@/api/auth.api"
 import { parseApiError, getUserMessage } from "@/lib/error-messages"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -49,7 +50,8 @@ export default function LoginPage() {
   async function onSubmit(data: LoginFormValues) {
     try {
       setApiError(null)
-      await login(data.email, data.password)
+      const res = await loginApi(data.email, data.password)
+      login(res.token, res.user)
       router.push("/dashboard")
     } catch (error) {
       const parsed = parseApiError(error)

@@ -10,6 +10,7 @@ import { Loader2, Eye, EyeOff } from "lucide-react"
 import { motion } from "motion/react"
 
 import { useAuthStore } from "@/store/auth.store"
+import { registerApi } from "@/api/auth.api"
 import { parseApiError, getUserMessage } from "@/lib/error-messages"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -75,7 +76,7 @@ function PasswordStrength({ password }: { password: string }) {
 
 export default function RegisterPage() {
   const router = useRouter()
-  const registerAccount = useAuthStore((state) => state.register)
+  const login = useAuthStore((state) => state.login)
   const [showPassword, setShowPassword] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
 
@@ -96,7 +97,8 @@ export default function RegisterPage() {
   async function onSubmit(data: RegisterFormValues) {
     try {
       setApiError(null)
-      await registerAccount(data.fullName, data.email, data.password)
+      const res = await registerApi(data.fullName, data.email, data.password)
+      login(res.token, res.user)
       router.push("/dashboard")
     } catch (error) {
       const parsed = parseApiError(error)

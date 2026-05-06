@@ -4,13 +4,13 @@ import type { NextRequest } from 'next/server'
 // Add paths that don't require authentication
 const publicPaths = ['/login', '/register', '/api/auth/login', '/api/auth/register']
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   
   // Allow public paths
   if (publicPaths.some(path => pathname.startsWith(path))) {
     // If user has token and tries to access login/register, redirect to dashboard
-    const token = request.cookies.get('token')?.value
+    const token = request.cookies.get('auth-token')?.value
     if (token) {
       return NextResponse.redirect(new URL('/dashboard', request.url))
     }
@@ -18,7 +18,7 @@ export function middleware(request: NextRequest) {
   }
 
   // Check for auth token on protected routes
-  const token = request.cookies.get('token')?.value
+  const token = request.cookies.get('auth-token')?.value
 
   if (!token) {
     const url = new URL('/login', request.url)
