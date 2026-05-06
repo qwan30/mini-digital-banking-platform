@@ -231,7 +231,7 @@ Three reference repos live under `reference/`. Read only the cited files before 
   - **Done when:** Valid credentials return token; wrong password and unknown email both return 401 without user enumeration.
   - **Tests:** Service and controller tests for success, invalid credentials, malformed request.
 
-- **T1.3.8 — Add JWT auth filter and security chain**
+- [x] **T1.3.8 — Add JWT auth filter and security chain**
   - **Files:** `JwtAuthFilter.java`, `AuthenticationEntryPoint`, `SecurityConfig.java`
   - **Done when:** `/auth/register`, `/auth/login`, and `/actuator/health` are public; all other routes require JWT.
   - **Tests:** Security integration tests for no token, valid token, expired token, and malformed token.
