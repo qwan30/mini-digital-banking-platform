@@ -21,6 +21,7 @@
 | 1.0     | 2026-05-01 | [Author Name] | Full Test Plan — all sections    |
 | 1.1     | 2026-05-06 | Cascade     | Documented T1.3.5 registration automated coverage |
 | 1.2     | 2026-05-06 | Cascade     | Documented T1.3.6 JWT provider automated coverage |
+| 1.3     | 2026-05-06 | Cascade     | Documented T1.3.7 login automated coverage |
 
 ---
 
@@ -315,6 +316,8 @@ Integration tests load the full Spring context and test against a real PostgreSQ
 | TC-106 | Login with non-existent email                          | POST   | `/auth/login`    | 401             | `errorCode = INVALID_CREDENTIALS` (same as TC-105)       |
 
 T1.3.5 automated coverage maps the registration cases to `AuthServiceImplTest` for hashing, duplicate detection, email normalization, and response secrecy, plus `AuthControllerTest` for 201 envelope, 409 duplicate email, and 400 validation responses.
+
+T1.3.7 automated coverage maps login cases to `AuthServiceImplTest` for valid credentials, wrong password, and unknown email without token issuance, plus `AuthControllerTest` for 200 token envelope, 401 invalid credentials, and 400 validation responses.
 
 ---
 

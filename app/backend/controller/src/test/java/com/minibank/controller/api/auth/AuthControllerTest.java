@@ -1,9 +1,12 @@
 package com.minibank.controller.api.auth;
 
 import com.minibank.application.user.AuthService;
+import com.minibank.application.user.TokenResponse;
 import com.minibank.application.user.UserResponse;
 import com.minibank.controller.shared.exception.GlobalExceptionHandler;
+import com.minibank.domain.shared.error.BusinessRuleException;
 import com.minibank.domain.shared.error.ConflictException;
+import com.minibank.domain.shared.error.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
@@ -77,5 +80,46 @@ class AuthControllerTest {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
             .andExpect(jsonPath("$.error.details").isArray());
+    }
+
+    @Test
+    void loginReturns200WithBearerToken() throws Exception {
+        Mockito.when(authService.login(ArgumentMatchers.any()))
+            .thenReturn(new TokenResponse("jwt-token", "Bearer", 3600));
+
+        mvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"alice@example.com","password":"Secret123"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.accessToken").value("jwt-token"))
+            .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
+            .andExpect(jsonPath("$.data.expiresIn").value(3600));
+    }
+
+    @Test
+    void loginReturns401ForInvalidCredentials() throws Exception {
+        Mockito.when(authService.login(ArgumentMatchers.any()))
+            .thenThrow(new BusinessRuleException(ErrorCode.INVALID_CREDENTIALS, "Invalid email or password"));
+
+        mvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"alice@example.com","password":"bad"}
+                    """))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error.code").value("INVALID_CREDENTIALS"));
+    }
+
+    @Test
+    void loginReturns400OnValidationFailure() throws Exception {
+        mvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"","password":""}
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
     }
 }

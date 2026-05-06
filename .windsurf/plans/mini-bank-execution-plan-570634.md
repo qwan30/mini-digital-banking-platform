@@ -226,7 +226,7 @@ Three reference repos live under `reference/`. Read only the cited files before 
   - **Tests:** Roundtrip parse, invalid signature, and expired-token tests.
   - **Reference:** R2 `JwtUtils.java`; copy jjwt builder/parser/key style, but use UUID userId in `sub` and no Lombok.
 
-- **T1.3.7 — Add login use case and endpoint**
+- [x] **T1.3.7 — Add login use case and endpoint**
   - **Files:** `LoginRequest`, `TokenResponse`, `AuthService.login`, `AuthController.login`
   - **Done when:** Valid credentials return token; wrong password and unknown email both return 401 without user enumeration.
   - **Tests:** Service and controller tests for success, invalid credentials, malformed request.

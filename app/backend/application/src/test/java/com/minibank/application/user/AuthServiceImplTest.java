@@ -1,5 +1,7 @@
 package com.minibank.application.user;
 
+import com.minibank.application.security.JwtProvider;
+import com.minibank.domain.shared.error.BusinessRuleException;
 import com.minibank.domain.shared.error.ConflictException;
 import com.minibank.domain.shared.error.ErrorCode;
 import com.minibank.domain.user.User;
@@ -13,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,6 +31,7 @@ class AuthServiceImplTest {
 
     @Mock UserRepository users;
     @Mock PasswordEncoder passwordEncoder;
+    @Mock JwtProvider jwtProvider;
     @InjectMocks AuthServiceImpl service;
 
     @Test
@@ -84,5 +88,49 @@ class AuthServiceImplTest {
         // UserResponse record exposes only userId, email, fullName, createdAt — no hash.
         assertThat(resp.toString()).doesNotContain("hash");
         assertThat(resp.toString()).doesNotContain("Secret");
+    }
+
+    @Test
+    void loginValidCredentialsReturnsBearerToken() {
+        UUID id = UUID.randomUUID();
+        Instant now = Instant.now();
+        User user = new User(id, "alice@example.com", "$2a$10$hash", "Alice",
+            UserStatus.ACTIVE, now, now);
+        when(users.findByEmail("alice@example.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("Secret123", "$2a$10$hash")).thenReturn(true);
+        when(jwtProvider.issueToken(id, "USER")).thenReturn("jwt-token");
+
+        TokenResponse resp = service.login(new LoginRequest("  Alice@Example.COM  ", "Secret123"));
+
+        assertThat(resp.accessToken()).isEqualTo("jwt-token");
+        assertThat(resp.tokenType()).isEqualTo("Bearer");
+        assertThat(resp.expiresIn()).isEqualTo(3600);
+    }
+
+    @Test
+    void loginRejectsWrongPasswordWithoutIssuingToken() {
+        UUID id = UUID.randomUUID();
+        Instant now = Instant.now();
+        User user = new User(id, "alice@example.com", "$2a$10$hash", "Alice",
+            UserStatus.ACTIVE, now, now);
+        when(users.findByEmail("alice@example.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("bad", "$2a$10$hash")).thenReturn(false);
+
+        assertThatThrownBy(() -> service.login(new LoginRequest("alice@example.com", "bad")))
+            .isInstanceOf(BusinessRuleException.class)
+            .matches(e -> ((BusinessRuleException) e).errorCode() == ErrorCode.INVALID_CREDENTIALS);
+
+        verify(jwtProvider, never()).issueToken(any(), anyString());
+    }
+
+    @Test
+    void loginRejectsUnknownEmailWithoutIssuingToken() {
+        when(users.findByEmail("missing@example.com")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.login(new LoginRequest("missing@example.com", "Secret123")))
+            .isInstanceOf(BusinessRuleException.class)
+            .matches(e -> ((BusinessRuleException) e).errorCode() == ErrorCode.INVALID_CREDENTIALS);
+
+        verify(jwtProvider, never()).issueToken(any(), anyString());
     }
 }

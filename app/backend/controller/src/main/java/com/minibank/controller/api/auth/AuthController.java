@@ -1,7 +1,9 @@
 package com.minibank.controller.api.auth;
 
 import com.minibank.application.user.AuthService;
+import com.minibank.application.user.LoginRequest;
 import com.minibank.application.user.RegisterUserRequest;
+import com.minibank.application.user.TokenResponse;
 import com.minibank.application.user.UserResponse;
 import com.minibank.controller.shared.api.ApiResponse;
 import com.minibank.controller.shared.api.ApiResponses;
@@ -41,5 +43,17 @@ public class AuthController {
     public ResponseEntity<ApiResponse<UserResponse>> register(@Valid @RequestBody RegisterUserRequest req) {
         UserResponse created = authService.register(req);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponses.ok(created));
+    }
+
+    /**
+     * Authenticate a user and return a bearer token in the standard envelope.
+     *
+     * @param req validated login payload
+     * @return HTTP 200 response containing the bearer token response
+     */
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<TokenResponse>> login(@Valid @RequestBody LoginRequest req) {
+        TokenResponse token = authService.login(req);
+        return ResponseEntity.ok(ApiResponses.ok(token));
     }
 }
