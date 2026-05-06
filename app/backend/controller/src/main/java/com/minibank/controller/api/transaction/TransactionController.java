@@ -6,18 +6,23 @@ import com.minibank.application.transaction.TransactionService;
 import com.minibank.application.transaction.WithdrawCommand;
 import com.minibank.controller.shared.api.ApiResponse;
 import com.minibank.controller.shared.api.ApiResponses;
+import com.minibank.domain.transaction.TransactionType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -62,6 +67,24 @@ public class TransactionController {
     }
 
     /**
+     * Retrieve paginated transaction history for an account.
+     * Optional filters: type, from, to.
+     */
+    @GetMapping("/transactions")
+    public ResponseEntity<ApiResponse<List<TransactionResponse>>> history(
+            @PathVariable UUID id,
+            @RequestParam(required = false) TransactionType type,
+            @RequestParam(required = false) Instant from,
+            @RequestParam(required = false) Instant to,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            Authentication auth) {
+        UUID callerId = UUID.fromString(auth.getName());
+        List<TransactionResponse> list = transactionService.history(id, callerId, type, from, to, page, size);
+        return ResponseEntity.ok(ApiResponses.ok(list));
+    }
+
+    /**
      * Request body for deposit.
      */
     public record DepositRequest(
@@ -75,3 +98,4 @@ public class TransactionController {
         @NotNull @DecimalMin(value = "0.01", message = "Amount must be positive") BigDecimal amount
     ) {}
 }
+

@@ -111,4 +111,19 @@ public class TransactionServiceImpl implements TransactionService {
         return new TransactionResponse(tx.id(), tx.accountId(), tx.type(),
             tx.amount(), tx.balanceBefore(), tx.balanceAfter(), tx.description(), tx.createdAt());
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.List<TransactionResponse> history(UUID accountId, UUID callerId,
+                                                        com.minibank.domain.transaction.TransactionType type,
+                                                        Instant from, Instant to, int page, int size) {
+        Account account = accounts.findById(accountId)
+            .orElseThrow(() -> new NotFoundException("Account not found"));
+        verifyOwnership(account, callerId);
+
+        return transactions.findByAccountIdFiltered(accountId, type, from, to, page, size)
+            .stream()
+            .map(this::toResponse)
+            .toList();
+    }
 }
