@@ -248,37 +248,37 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1.4 — Account Module
 
-- **T1.4.1 — Add `Account` domain model**
+- [x] **T1.4.1 — Add `Account` domain model**
   - **Files:** `Account.java`, `AccountStatus.java`, `CurrencyCode.java`
   - **Done when:** Account has UUID, owner userId, account number, `BigDecimal` balance, currency, ACTIVE default status, timestamps.
   - **Tests:** Domain tests for default state and active check.
 
-- **T1.4.2 — Add account number generator**
+- [x] **T1.4.2 — Add account number generator**
   - **Files:** `AccountNumberGenerator.java`
   - **Done when:** Generated number is unique-shaped and non-guessable, e.g. `ACC-{UUID_FRAGMENT}`.
   - **Tests:** Format and uniqueness sample test.
 
-- **T1.4.3 — Add account persistence adapter**
+- [x] **T1.4.3 — Add account persistence adapter**
   - **Files:** `AccountRepository` port, `AccountEntity`, `AccountJpaRepository`, `AccountRepositoryAdapter`
   - **Done when:** Can save, find by ID, find by userId, and enforce unique account numbers.
   - **Tests:** `@DataJpaTest` for save/list/unique constraint.
 
-- **T1.4.4 — Add create-account use case**
+- [x] **T1.4.4 — Add create-account use case**
   - **Files:** `AccountService`, `AccountServiceImpl`, `CreateAccountCommand`, `AccountResponse`
   - **Done when:** Authenticated user can create account with balance `0.0000` and status `ACTIVE`.
   - **Tests:** Service tests for default VND and explicit currency.
 
-- **T1.4.5 — Add `POST /api/v1/accounts`**
+- [x] **T1.4.5 — Add `POST /api/v1/accounts`**
   - **Files:** `AccountController`, `CreateAccountRequest`
   - **Done when:** Returns 201 with account ID, account number, balance, currency, and status.
   - **Tests:** `@WebMvcTest` for 201/400/401.
 
-- **T1.4.6 — Add `GET /api/v1/accounts`**
+- [x] **T1.4.6 — Add `GET /api/v1/accounts`**
   - **Files:** `AccountService.listAccounts`, controller method
   - **Done when:** Returns only accounts owned by caller.
   - **Tests:** Integration test with two users proving isolation.
 
-- **T1.4.7 — Add `GET /api/v1/accounts/{id}`**
+- [x] **T1.4.7 — Add `GET /api/v1/accounts/{id}`**
   - **Files:** Account controller/service updates
   - **Done when:** Owner receives 200; non-owner receives 403; missing account receives 404.
   - **Tests:** Controller/integration tests for all statuses.
