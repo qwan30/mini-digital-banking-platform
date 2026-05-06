@@ -707,32 +707,32 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1B.5 — Transfer, Deposit, Withdraw Flows
 
-- **T1B.5.1 — Add Zod schemas for transfer/deposit/withdraw**
+- [x] **T1B.5.1 — Add Zod schemas for transfer/deposit/withdraw**
   - **Files:** `src/lib/schemas/transfer.schema.ts`, `deposit.schema.ts`, `withdraw.schema.ts`
   - **Done when:** Schemas match `FE-04` §7.2 exactly. Transfer validates self-transfer. Withdraw validates against available balance.
   - **Tests:** Schema unit tests for all edge cases.
 
-- **T1B.5.2 — Add useTransfer mutation hook**
+- [x] **T1B.5.2 — Add useTransfer mutation hook**
   - **Files:** `src/hooks/useTransfer.ts`
   - **Done when:** `useRef(crypto.randomUUID())` for idempotency key. Same key kept on error; new key on success. Invalidates `accountKeys.all()` on success. Matches `FE-04` §5.2.
   - **Tests:** Hook type-check; idempotency key behavior test.
 
-- **T1B.5.3 — Build Transfer page — 3-step flow (SCR-06/07/08)**
+- [x] **T1B.5.3 — Build Transfer page — 3-step flow (SCR-06/07/08)**
   - **Files:** `src/app/(protected)/transfer/page.tsx`, `src/components/transfer-form.tsx`
   - **Done when:** Single-page multi-step: Input → Review → Result. One React Hook Form instance spans all steps. Step 1: From account Select, To account Input (mono), Amount Input with quick-amount pills, Reference Textarea. Real-time balance check. Step 2: Review Card with all details + "Confirm & Send" destructive button. Step 3: Success with Motion checkmark SVG animation + transaction details, or Error with Alert + "Try Again". Matches `FE-03` SCR-06/07/08 wireframes.
   - **Tests:** Multi-step navigation test; form persistence across steps; success/error state rendering.
 
-- **T1B.5.4 — Build Deposit page (SCR-09)**
+- [x] **T1B.5.4 — Build Deposit page (SCR-09)**
   - **Files:** `src/app/(protected)/deposit/[accountId]/page.tsx`
   - **Done when:** Current balance display. Amount input with quick-amount pills. On success: balance refetches with AnimatedBalance count-up, toast, form reset. Matches `FE-03` SCR-09 spec. Uses `useDeposit()` mutation.
   - **Tests:** Form submit test; balance update test.
 
-- **T1B.5.5 — Build Withdraw page (SCR-10)**
+- [x] **T1B.5.5 — Build Withdraw page (SCR-10)**
   - **Files:** `src/app/(protected)/withdraw/[accountId]/page.tsx`
   - **Done when:** Available balance prominent. Amount input with real-time "remaining after" calculation. Exceeds-balance warning in danger color. "Withdraw all" ghost button. Submit disabled if amount > balance. Matches `FE-03` SCR-10 spec. Uses `useWithdraw()` mutation.
   - **Tests:** Real-time balance check test; exceeds-balance UI test.
 
-- **T1B.5.6 — Add useDeposit and useWithdraw mutation hooks**
+- [x] **T1B.5.6 — Add useDeposit and useWithdraw mutation hooks**
   - **Files:** `src/hooks/useAccounts.ts` update
   - **Done when:** Both hooks invalidate `accountKeys.all()`, `accountKeys.byId()`, and `transactionKeys.history()` on success. `useDeposit` includes optimistic update with rollback per `FE-04` §9.1.
   - **Tests:** Cache invalidation behavior test.
@@ -743,37 +743,37 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1B.6 — Profile, Error Boundaries & Polish
 
-- **T1B.6.1 — Build Profile page (SCR-11)**
+- [x] **T1B.6.1 — Build Profile page (SCR-11)**
   - **Files:** `src/app/(protected)/profile/page.tsx`
   - **Done when:** Avatar with initials. Full name + email. Account count + member since. Theme toggle (light/dark via `next-themes`). Sign Out button (destructive ghost) → clears auth → redirect `/login`. Matches `FE-03` SCR-11 spec.
   - **Tests:** Sign out clears state and redirects.
 
-- **T1B.6.2 — Add 404 Not Found page (SCR-12)**
+- [x] **T1B.6.2 — Add 404 Not Found page (SCR-12)**
   - **Files:** `src/app/not-found.tsx`
   - **Done when:** Custom 404 with "Go Home" CTA. Matches design system styling.
   - **Tests:** Navigating to unknown route shows 404.
 
-- **T1B.6.3 — Add Error Boundary (SCR-13)**
+- [x] **T1B.6.3 — Add Error Boundary (SCR-13)**
   - **Files:** `src/app/error.tsx`, `src/app/(protected)/error.tsx`
   - **Done when:** Catches runtime errors. Shows "Something went wrong" with "Try Again" button. Logs error.
   - **Tests:** Error boundary catches thrown error.
 
-- **T1B.6.4 — Add page transitions with Motion**
+- [x] **T1B.6.4 — Add page transitions with Motion**
   - **Files:** `src/components/page-transition.tsx`
   - **Done when:** `AnimatePresence` wraps route content with `fadeUp` transition. Respects `useReducedMotion()`.
   - **Tests:** Transition renders smoothly on route change.
 
-- **T1B.6.5 — Add Balance Trend chart (P1)**
+- [x] **T1B.6.5 — Add Balance Trend chart (P1)**
   - **Files:** `src/components/balance-chart.tsx`
   - **Done when:** Recharts AreaChart with gradient fill, auto dark-mode colors via CSS variables. Displayed on desktop dashboard. Matches `FE-02` §9.1.
   - **Tests:** Chart renders with mock data.
 
-- **T1B.6.6 — Add Sonner toast provider**
+- [x] **T1B.6.6 — Add Sonner toast provider**
   - **Files:** `src/app/layout.tsx` update
   - **Done when:** `<Toaster />` from sonner is mounted. All success/error operations use `toast.success()` / `toast.error()` per `FE-03` §Global toast patterns.
   - **Tests:** Toast appears on deposit success.
 
-- **T1B.6.7 — Responsive audit — mobile 390px and desktop 1440px**
+- [x] **T1B.6.7 — Responsive audit — mobile 390px and desktop 1440px**
   - **Files:** All page and component files as needed
   - **Done when:** Every P0 screen renders correctly at 390px (single column, bottom nav) and 1440px (sidebar, multi-column grid). No overflow, no broken layouts.
   - **Tests:** Manual visual check at both widths.
@@ -784,42 +784,42 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1B.7 — Frontend Testing, CI & Documentation
 
-- **T1B.7.1 — Add Vitest + React Testing Library**
+- [x] **T1B.7.1 — Add Vitest + React Testing Library**
   - **Files:** `vitest.config.ts`, `src/test/setup.ts`
   - **Done when:** Test runner configured with jsdom environment and path aliases.
   - **Tests:** A sample test runs.
 
-- **T1B.7.2 — Add unit tests for lib/ utilities**
+- [x] **T1B.7.2 — Add unit tests for lib/ utilities**
   - **Files:** `src/lib/__tests__/format.test.ts`, `error-messages.test.ts`, `schemas/*.test.ts`
   - **Done when:** All Zod schemas, formatters, and error parser have test coverage.
   - **Tests:** `npm test` passes.
 
-- **T1B.7.3 — Add component tests for critical flows**
+- [x] **T1B.7.3 — Add component tests for critical flows**
   - **Files:** `src/components/__tests__/*.test.tsx`
   - **Done when:** AccountCard, AnimatedBalance, TransactionsTable, PasswordStrength, and TransferForm have render + interaction tests.
   - **Tests:** All component tests pass.
 
-- **T1B.7.4 — Add E2E smoke test with Playwright**
+- [x] **T1B.7.4 — Add E2E smoke test with Playwright**
   - **Files:** `e2e/auth-flow.spec.ts`, `e2e/transfer-flow.spec.ts`, `playwright.config.ts`
   - **Done when:** Register → Login → Create Account → Deposit → Transfer → Verify History flow passes against running backend.
   - **Tests:** `npx playwright test` passes.
 
-- **T1B.7.5 — Add frontend CI workflow**
+- [x] **T1B.7.5 — Add frontend CI workflow**
   - **Files:** `.github/workflows/frontend-ci.yml`
   - **Done when:** PRs run `npm run lint`, `npm run build`, `npm test` for the frontend.
   - **Tests:** Workflow passes on branch.
 
-- **T1B.7.6 — Add frontend Dockerfile**
+- [x] **T1B.7.6 — Add frontend Dockerfile**
   - **Files:** `app/frontend/Dockerfile`
   - **Done when:** Multi-stage build produces optimized Next.js standalone image.
   - **Tests:** `docker build` succeeds; container serves on port 3000.
 
-- **T1B.7.7 — Update docker-compose with frontend service**
+- [x] **T1B.7.7 — Update docker-compose with frontend service**
   - **Files:** `docker-compose.yml`
   - **Done when:** Frontend, backend, and Postgres start together. Frontend proxies API calls to backend.
   - **Tests:** `docker compose up` → frontend accessible at `localhost:3000`, backend at `localhost:8080`.
 
-- **T1B.7.8 — Add frontend README**
+- [x] **T1B.7.8 — Add frontend README**
   - **Files:** `app/frontend/README.md`
   - **Done when:** Contains setup, dev, build, test, Docker, design system reference, and project structure documentation.
   - **Tests:** Manual doc review.

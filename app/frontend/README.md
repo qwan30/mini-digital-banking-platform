@@ -1,36 +1,172 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mini Digital Banking Platform — Frontend
+
+A production-quality, mobile-first Next.js web app that consumes all Phase 1 backend APIs. Follows the Revolut-inspired design system defined in `DESIGN.md`.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router) |
+| Language | TypeScript 5 |
+| UI | shadcn/ui (New York) · Tailwind CSS v4 |
+| State | Zustand (auth) · TanStack Query (server state) |
+| Forms | React Hook Form + Zod |
+| Tables | TanStack Table |
+| Charts | Recharts |
+| Animations | Motion (Framer Motion) |
+| Testing | Vitest + React Testing Library · Playwright |
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js ≥ 20
+- Backend API running at `http://localhost:8080` (see `app/backend/README.md`)
+
+### Setup
+
+```bash
+cd app/frontend
+npm install
+cp .env.example .env.local   # verify NEXT_PUBLIC_API_BASE_URL
+```
+
+### Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Testing
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Unit & Component Tests
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm test              # watch mode
+npx vitest run        # single run
+```
 
-## Deploy on Vercel
+### E2E Tests (Playwright)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npx playwright install --with-deps
+npm run test:e2e
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> E2E tests expect both the frontend dev server and backend to be running.
+
+---
+
+## Docker
+
+### Build Image
+
+```bash
+docker build -t minibank-frontend .
+```
+
+### Run Container
+
+```bash
+docker run -p 3000:3000 \
+  -e NEXT_PUBLIC_API_BASE_URL=http://host.docker.internal:8080/api/v1 \
+  minibank-frontend
+```
+
+### Full Stack (from repo root)
+
+```bash
+docker compose up --build
+```
+
+This starts Postgres, the backend API, and the frontend together.
+
+---
+
+## Project Structure
+
+```
+src/
+├── api/                    # Axios API modules
+│   ├── client.ts           # Axios instance with interceptors
+│   ├── auth.api.ts         # Auth endpoints
+│   ├── account.api.ts      # Account endpoints
+│   └── transaction.api.ts  # Transaction endpoints
+├── app/
+│   ├── (auth)/             # Public routes: login, register
+│   ├── (protected)/        # Auth-guarded routes
+│   │   ├── accounts/       # Account list & detail
+│   │   ├── dashboard/      # Dashboard
+│   │   ├── deposit/        # Deposit flow
+│   │   ├── withdraw/       # Withdraw flow
+│   │   ├── transfer/       # 3-step transfer flow
+│   │   └── profile/        # User profile
+│   ├── error.tsx           # Global error boundary
+│   ├── not-found.tsx       # 404 page
+│   ├── globals.css         # Design tokens & theme
+│   └── layout.tsx          # Root layout
+├── components/
+│   ├── ui/                 # shadcn/ui primitives
+│   ├── account-card.tsx    # Account summary card
+│   ├── animated-balance.tsx
+│   ├── balance-chart.tsx   # Recharts area chart
+│   ├── page-transition.tsx # Route animation wrapper
+│   ├── providers.tsx       # TanStack Query + Toaster
+│   ├── transaction-detail.tsx
+│   ├── transactions-table.tsx
+│   └── transfer-form.tsx   # 3-step transfer form
+├── hooks/
+│   ├── useAccounts.ts      # Query hooks + mutations
+│   ├── useTransactions.ts  # Transaction history hook
+│   └── useTransfer.ts      # Transfer mutation + idempotency
+├── lib/
+│   ├── animations.ts       # Motion presets
+│   ├── error-messages.ts   # Error code → user message
+│   ├── format.ts           # Amount/date formatting
+│   ├── schemas/            # Zod schemas
+│   └── utils.ts            # cn() helper
+├── store/
+│   └── auth.store.ts       # Zustand auth state
+└── types/                  # TypeScript type definitions
+```
+
+---
+
+## Design System
+
+All colors, fonts, spacing, and component variants follow `DESIGN.md`:
+
+- **Colors:** Revolut dark palette with teal accent
+- **Typography:** Plus Jakarta Sans (display), Inter (body), JetBrains Mono (amounts)
+- **Buttons:** Pill-shaped, zero shadows
+- **Dark mode:** Full support via `next-themes`
+
+See `docs/UI/` for detailed wireframes and specifications.
+
+---
+
+## Scripts
+
+| Script | Description |
+|---|---|
+| `npm run dev` | Start dev server (port 3000) |
+| `npm run build` | Production build |
+| `npm start` | Start production server |
+| `npm run lint` | ESLint check |
+| `npm test` | Vitest unit/component tests |
+| `npm run test:e2e` | Playwright E2E tests |
