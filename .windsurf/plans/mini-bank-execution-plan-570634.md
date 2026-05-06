@@ -195,7 +195,7 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1.3 — User, Auth, JWT, and Security
 
-- **T1.3.1 — Add `User` domain model**
+- [x] **T1.3.1 — Add `User` domain model**
   - **Files:** `domain/src/main/java/com/minibank/domain/user/User.java`, `UserStatus.java`, `Role.java`
   - **Done when:** User captures UUID, email, password hash, full name, status, role, timestamps.
   - **Tests:** Domain invariant tests.
@@ -325,7 +325,7 @@ Three reference repos live under `reference/`. Read only the cited files before 
   - **Done when:** `POST /api/v1/accounts/{id}/withdraw` returns updated balance; insufficient funds returns 422.
   - **Tests:** WebMvc tests for expected statuses.
 
-- **T1.5.8 — Add concurrent withdraw integration test**
+- [x] **T1.5.8 — Add concurrent withdraw integration test**
   - **Files:** `TransactionConcurrencyIT.java`
   - **Done when:** Concurrent withdrawals never make the balance negative and success count reconciles with final balance.
   - **Tests:** Run test repeatedly with `ExecutorService` and shared start latch.
@@ -363,18 +363,18 @@ Three reference repos live under `reference/`. Read only the cited files before 
   - **Done when:** `POST /api/v1/transactions/transfer` requires JWT and `X-Idempotency-Key`; returns 201 for first success and 200 replay for duplicate.
   - **Tests:** WebMvc tests for 201, 200 replay, 400 self-transfer, 401, 403, 422 insufficient balance.
 
-- **T1.6.6 — Add idempotency replay integration test**
+- [x] **T1.6.6 — Add idempotency replay integration test**
   - **Files:** `TransferIdempotencyIT.java`
   - **Done when:** Same key and same request returns same transfer ID and debits sender only once.
   - **Tests:** Testcontainers integration test.
 
-- **T1.6.7 — Add reverse-transfer deadlock test**
+- [x] **T1.6.7 — Add reverse-transfer deadlock test**
   - **Files:** `TransferConcurrencyIT.java`
   - **Done when:** A→B and B→A transfers run concurrently without deadlock and total balances reconcile.
   - **Tests:** Repeat 100 iterations using executor/latch.
   - **Reference:** R1 `TransferServiceTest.java`; copy concurrency structure, then add reverse-direction assertions not present in the reference repo.
 
-- **T1.6.8 — Add atomic rollback integration test**
+- [x] **T1.6.8 — Add atomic rollback integration test**
   - **Files:** `TransferAtomicityIT.java`
   - **Done when:** Injected failure during transfer leaves both balances, ledger rows, and idempotency log unchanged.
   - **Tests:** Testcontainers + mocked failing dependency where appropriate.
@@ -385,12 +385,12 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1.7 — Transaction History
 
-- **T1.7.1 — Add paginated account transaction history**
+- [x] **T1.7.1 — Add paginated account transaction history**
   - **Files:** `TransactionService.history`, `TransactionController.history`
   - **Done when:** Owner can retrieve paginated ledger rows sorted newest first.
   - **Tests:** Integration test with more than one page of data.
 
-- **T1.7.2 — Add history filters**
+- [x] **T1.7.2 — Add history filters**
   - **Files:** history query criteria and repository adapter
   - **Done when:** Optional filters for type and date range work with pagination.
   - **Tests:** Integration tests for type and date filters.
@@ -401,22 +401,22 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1.8 — Notification Event Foundation
 
-- **T1.8.1 — Add transfer completed domain event**
+- [x] **T1.8.1 — Add transfer completed domain event**
   - **Files:** `TransferCompleted.java`
   - **Done when:** Event contains transferId, sender account, receiver account, amount, currency, and completedAt.
   - **Tests:** Event construction test.
 
-- **T1.8.2 — Add event publisher port**
+- [x] **T1.8.2 — Add event publisher port**
   - **Files:** `EventPublisher.java`, Spring adapter
   - **Done when:** Application service can publish domain events without knowing infrastructure details.
   - **Tests:** Unit test verifies event published after successful transfer.
 
-- **T1.8.3 — Add in-process notification listener**
+- [x] **T1.8.3 — Add in-process notification listener**
   - **Files:** `NotificationListener.java`
   - **Done when:** Successful transfer logs notification after DB commit.
   - **Tests:** Output capture integration test.
 
-- **T1.8.4 — Add optional Kafka publisher bean disabled by default**
+- [x] **T1.8.4 — Add optional Kafka publisher bean disabled by default**
   - **Files:** `KafkaEventPublisher.java`, conditional config
   - **Done when:** Kafka can be enabled later without breaking Phase 1 when disabled.
   - **Tests:** Unit test ensures Kafka failure is swallowed/logged, not propagated.
@@ -427,32 +427,32 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1.9 — API Docs and Quality Gates
 
-- **T1.9.1 — Add JaCoCo service-layer coverage gate**
+- [x] **T1.9.1 — Add JaCoCo service-layer coverage gate**
   - **Files:** parent POM
   - **Done when:** Build fails if application/service coverage drops below 80%.
   - **Tests:** `mvn verify` enforces coverage.
 
-- **T1.9.2 — Add static safety checks for monetary types**
+- [x] **T1.9.2 — Add static safety checks for monetary types**
   - **Files:** build config or CI script
   - **Done when:** New `float`/`double` usage in production code fails CI.
   - **Tests:** CI/local verify check.
 
-- **T1.9.3 — Add OpenAPI/Springdoc**
+- [x] **T1.9.3 — Add OpenAPI/Springdoc**
   - **Files:** `OpenApiConfig.java`, controller annotations where needed
   - **Done when:** `/api-docs` and Swagger UI expose all endpoints.
   - **Tests:** Integration test verifies `/api-docs` returns 200.
 
-- **T1.9.4 — Add endpoint documentation annotations**
+- [x] **T1.9.4 — Add endpoint documentation annotations**
   - **Files:** controllers and DTOs
   - **Done when:** Each endpoint has operation summary, request schema, success response, and error response documentation.
   - **Tests:** Manual Swagger review.
 
-- **T1.9.5 — Add root backend README**
+- [x] **T1.9.5 — Add root backend README**
   - **Files:** `app/backend/README.md`
   - **Done when:** Contains setup, run, test, Docker, API docs, and troubleshooting sections.
   - **Tests:** Manual doc review.
 
-- **T1.9.6 — Add Postman collection**
+- [x] **T1.9.6 — Add Postman collection**
   - **Files:** `docs/postman/MiniBank.postman_collection.json`
   - **Done when:** Collection covers milestone gates from auth through transfer/history.
   - **Tests:** Manual Postman run green.
@@ -463,27 +463,27 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1.10 — Docker and CI Wrap
 
-- **T1.10.1 — Add backend Dockerfile**
+- [x] **T1.10.1 — Add backend Dockerfile**
   - **Files:** `app/backend/start/Dockerfile`
   - **Done when:** Multi-stage Docker build creates runnable Java 17 image.
   - **Tests:** `docker build` and container startup.
 
-- **T1.10.2 — Add full local compose stack**
+- [x] **T1.10.2 — Add full local compose stack**
   - **Files:** `app/backend/docker-compose.yml`
   - **Done when:** App and Postgres start together and health check is green.
   - **Tests:** Manual `docker compose up` smoke test.
 
-- **T1.10.3 — Add CI workflow**
+- [x] **T1.10.3 — Add CI workflow**
   - **Files:** `.github/workflows/ci.yml`
   - **Done when:** PRs run Maven verify and upload reports.
   - **Tests:** Workflow green on branch.
 
-- **T1.10.4 — Add Docker image workflow**
+- [x] **T1.10.4 — Add Docker image workflow**
   - **Files:** `.github/workflows/docker.yml`
   - **Done when:** Main branch can build and tag container image.
   - **Tests:** Workflow dry run or first successful run.
 
-- **T1.10.5 — Document branch protection expectations**
+- [x] **T1.10.5 — Document branch protection expectations**
   - **Files:** README or docs update
   - **Done when:** `main`, `staging`, and `develop` protection rules are documented.
   - **Tests:** Manual GitHub settings review.
