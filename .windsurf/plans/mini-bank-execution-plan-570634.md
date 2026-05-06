@@ -337,28 +337,28 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ## M1.6 — Transfer Critical Path
 
-- **T1.6.1 — Add idempotency domain and persistence**
+- [x] **T1.6.1 — Add idempotency domain and persistence**
   - **Files:** `IdempotencyLog.java`, `IdempotencyLogEntity`, repository port/adapter
   - **Done when:** Unique idempotency keys can store replayable response payloads for at least 24h.
   - **Tests:** Repository tests for save/find/duplicate key.
 
-- **T1.6.2 — Add `IdempotencyService`**
+- [x] **T1.6.2 — Add `IdempotencyService`**
   - **Files:** `IdempotencyService.java`, `IdempotencyServiceImpl.java`
   - **Done when:** First request proceeds; duplicate key returns stored response; expired key can be treated as new.
   - **Tests:** Unit tests for first-time, replay, and expired cases.
 
-- **T1.6.3 — Add transfer command/response types**
+- [x] **T1.6.3 — Add transfer command/response types**
   - **Files:** `TransferCommand`, `TransferResponse`, `TransferRequest`
   - **Done when:** Transfer input validates fromAccount, toAccount, amount, and idempotency key.
   - **Tests:** DTO validation tests.
 
-- **T1.6.4 — Add transfer service implementation**
+- [x] **T1.6.4 — Add transfer service implementation**
   - **Files:** `TransferService`, `TransferServiceImpl`
   - **Done when:** Transfer validates no self-transfer, checks idempotency, locks both accounts in deterministic UUID order, verifies ownership of sender, checks both accounts ACTIVE, debits sender, credits receiver, writes debit/credit ledger rows, stores idempotency response, and emits event after commit.
   - **Tests:** Unit tests for happy path, insufficient balance, self-transfer, inactive account, non-owner, duplicate idempotency key.
   - **Reference:** R1 `TransferService.java` for minimum transactional shape and `OptimisticLockingTransferService.java` as anti-pattern. Diverge by adding deterministic pessimistic locks, `BigDecimal`, immutable transaction rows, and same-transaction idempotency storage.
 
-- **T1.6.5 — Add transfer endpoint**
+- [x] **T1.6.5 — Add transfer endpoint**
   - **Files:** `TransferController`, `TransferRequest`
   - **Done when:** `POST /api/v1/transactions/transfer` requires JWT and `X-Idempotency-Key`; returns 201 for first success and 200 replay for duplicate.
   - **Tests:** WebMvc tests for 201, 200 replay, 400 self-transfer, 401, 403, 422 insufficient balance.
