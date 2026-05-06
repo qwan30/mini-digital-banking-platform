@@ -8,6 +8,7 @@ import com.minibank.domain.idempotency.IdempotencyLog;
 import com.minibank.domain.idempotency.IdempotencyLogRepository;
 import com.minibank.domain.shared.error.BusinessRuleException;
 import com.minibank.domain.shared.error.NotFoundException;
+import com.minibank.domain.shared.event.EventPublisher;
 import com.minibank.domain.transaction.TransactionRepository;
 import org.junit.jupiter.api.Test;
 
@@ -30,8 +31,9 @@ class TransferServiceImplTest {
     private final AccountRepository accounts = mock(AccountRepository.class);
     private final TransactionRepository transactions = mock(TransactionRepository.class);
     private final IdempotencyLogRepository idempotencyLogs = mock(IdempotencyLogRepository.class);
+    private final EventPublisher eventPublisher = mock(EventPublisher.class);
     private final TransferServiceImpl service = new TransferServiceImpl(
-        accounts, transactions, idempotencyLogs);
+        accounts, transactions, idempotencyLogs, eventPublisher);
 
     private final UUID userA = UUID.randomUUID();
     private final UUID userB = UUID.randomUUID();
