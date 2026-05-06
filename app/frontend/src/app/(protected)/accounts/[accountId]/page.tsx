@@ -35,16 +35,16 @@ export default function AccountDetailPage({ params }: { params: Promise<{ accoun
     )
   }
 
-  const isSuspended = account.status === 'SUSPENDED'
+  const isSuspended = account.status === 'FROZEN'
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto pb-16">
       <div className="flex items-center space-x-4">
-        <Button variant="ghost" size="icon" asChild className="rounded-full shrink-0">
-          <Link href="/dashboard">
+        <Link href="/dashboard">
+          <Button variant="ghost" size="icon" className="rounded-full shrink-0">
             <ArrowLeft className="h-5 w-5" />
-          </Link>
-        </Button>
+          </Button>
+        </Link>
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-xl font-display font-medium">{account.accountNumber}</h1>
