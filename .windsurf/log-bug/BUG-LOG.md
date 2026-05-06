@@ -13,6 +13,18 @@ Format per entry:
 
 ---
 
+## 2026-05-06 10:51 — [T1.3.5] Start smoke test failed after auth service wiring because JPA repositories were disabled
+- **Symptom:** `mvn test` failed in `ContextLoadsTest` with `No qualifying bean of type 'com.minibank.infrastructure.user.UserJpaRepository' available`.
+- **Root cause:** The lightweight `test` profile excludes JDBC/JPA/Flyway auto-configuration, but full component scanning still creates `UserRepositoryAdapter`, which requires `UserJpaRepository`.
+- **Fix:** Added a `@MockBean UserJpaRepository` to `ContextLoadsTest` so the smoke test can validate non-DB application wiring without starting JPA.
+- **Commit:** `[T1.3.5] implement auth registration endpoint`
+
+## 2026-05-06 10:52 — [T1.3.5] Non-web smoke test tried to create servlet `SecurityFilterChain`
+- **Symptom:** After fixing the JPA mock, `mvn test` failed in `ContextLoadsTest` with `No qualifying bean of type 'org.springframework.security.config.annotation.web.builders.HttpSecurity' available`.
+- **Root cause:** `application-test.yml` sets `spring.main.web-application-type=none`, but `SecurityConfig.securityFilterChain` was unconditional and requires servlet-web security infrastructure.
+- **Fix:** Guarded the `SecurityFilterChain` bean with `@ConditionalOnWebApplication(type = SERVLET)` while leaving `PasswordEncoder` available for `AuthServiceImpl`.
+- **Commit:** `[T1.3.5] implement auth registration endpoint`
+
 ## 2026-05-05 15:44 — [T1.2.4] `@WebMvcTest` did not register a test-source `ProbeController`, all requests fell through to 500
 - **Symptom:** Six of seven `GlobalExceptionHandlerTest` cases failed with `Status expected:<400/403/404/409/422> but was:<500>`. Stack trace showed `ResourceHttpRequestHandler.handleRequest` was the dispatch target — meaning the request was routed to Spring's default static-resource handler rather than `ProbeController`.
 - **Root cause:** `@WebMvcTest(controllers = ProbeController.class)` filters component registration to the named controller, but in our setup it never registered the test-source `ProbeController` bean (likely because the slice's `TypeExcludeFilter` plus the absence of a top-level `@SpringBootConfiguration` in the controller module caused the controller scan to come up empty).

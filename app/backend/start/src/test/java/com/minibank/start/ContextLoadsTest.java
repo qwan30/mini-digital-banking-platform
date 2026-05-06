@@ -1,7 +1,9 @@
 package com.minibank.start;
 
+import com.minibank.infrastructure.user.UserJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
@@ -13,6 +15,9 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest
 @ActiveProfiles("test")
 class ContextLoadsTest {
+
+    @MockBean
+    UserJpaRepository userJpaRepository;
 
     @Test
     void contextLoads() {

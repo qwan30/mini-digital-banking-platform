@@ -19,6 +19,7 @@
 |---------|------------|-------------|----------------------------------|
 | 0.1     | 2026-05-01 | [Author Name] | Initial draft                    |
 | 1.0     | 2026-05-01 | [Author Name] | Full Test Plan — all sections    |
+| 1.1     | 2026-05-06 | Cascade     | Documented T1.3.5 registration automated coverage |
 
 ---
 
@@ -311,6 +312,8 @@ Integration tests load the full Spring context and test against a real PostgreSQ
 | TC-104 | Login with valid credentials                           | POST   | `/auth/login`    | 200             | `accessToken` non-null; `expiresIn = 3600`               |
 | TC-105 | Login with wrong password                              | POST   | `/auth/login`    | 401             | `errorCode = INVALID_CREDENTIALS`                        |
 | TC-106 | Login with non-existent email                          | POST   | `/auth/login`    | 401             | `errorCode = INVALID_CREDENTIALS` (same as TC-105)       |
+
+T1.3.5 automated coverage maps the registration cases to `AuthServiceImplTest` for hashing, duplicate detection, email normalization, and response secrecy, plus `AuthControllerTest` for 201 envelope, 409 duplicate email, and 400 validation responses.
 
 ---
 

@@ -1,0 +1,81 @@
+package com.minibank.controller.api.auth;
+
+import com.minibank.application.user.AuthService;
+import com.minibank.application.user.UserResponse;
+import com.minibank.controller.shared.exception.GlobalExceptionHandler;
+import com.minibank.domain.shared.error.ConflictException;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest(
+    classes = {
+        com.minibank.controller.TestApplication.class,
+        AuthController.class,
+        GlobalExceptionHandler.class
+    },
+    properties = {
+        "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration"
+    })
+@AutoConfigureMockMvc
+class AuthControllerTest {
+
+    @Autowired MockMvc mvc;
+    @MockBean AuthService authService;
+
+    @Test
+    void registerReturns201WithEnvelope() throws Exception {
+        UUID id = UUID.randomUUID();
+        Mockito.when(authService.register(ArgumentMatchers.any()))
+            .thenReturn(new UserResponse(id, "alice@example.com", "Alice", Instant.parse("2026-05-01T10:00:00Z")));
+
+        mvc.perform(post("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"alice@example.com","password":"Secret123","fullName":"Alice"}
+                    """))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.email").value("alice@example.com"))
+            .andExpect(jsonPath("$.data.fullName").value("Alice"))
+            .andExpect(jsonPath("$.data.userId").value(id.toString()));
+    }
+
+    @Test
+    void registerReturns409OnDuplicateEmail() throws Exception {
+        Mockito.when(authService.register(ArgumentMatchers.any()))
+            .thenThrow(new ConflictException("dup"));
+
+        mvc.perform(post("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"alice@example.com","password":"Secret123","fullName":"Alice"}
+                    """))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.error.code").value("DUPLICATE_EMAIL"));
+    }
+
+    @Test
+    void registerReturns400OnValidationFailure() throws Exception {
+        mvc.perform(post("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"not-an-email","password":"short","fullName":""}
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.error.details").isArray());
+    }
+}
