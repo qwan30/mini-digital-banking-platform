@@ -1,5 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { accountApi } from '@/api/account.api'
+import { transactionKeys } from './useTransactions'
+import { toast } from 'sonner'
+import { parseApiError, getUserMessage } from '@/lib/error-messages'
 
 export const accountKeys = {
   all: ['accounts'] as const,
@@ -30,5 +33,43 @@ export function useCreateAccount() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
+  })
+}
+
+export function useDeposit(accountId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (amount: string) => accountApi.deposit(accountId, amount),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      queryClient.invalidateQueries({ queryKey: accountKeys.detail(accountId) })
+      queryClient.invalidateQueries({ queryKey: transactionKeys.history(accountId) })
+      toast.success('Deposit successful')
+    },
+    onError: (error) => {
+      const parsed = parseApiError(error)
+      if (parsed.code !== 'VALIDATION_ERROR') {
+        toast.error(getUserMessage(parsed.code))
+      }
+    }
+  })
+}
+
+export function useWithdraw(accountId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (amount: string) => accountApi.withdraw(accountId, amount),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      queryClient.invalidateQueries({ queryKey: accountKeys.detail(accountId) })
+      queryClient.invalidateQueries({ queryKey: transactionKeys.history(accountId) })
+      toast.success('Withdrawal successful')
+    },
+    onError: (error) => {
+      const parsed = parseApiError(error)
+      if (parsed.code !== 'VALIDATION_ERROR') {
+        toast.error(getUserMessage(parsed.code))
+      }
+    }
   })
 }

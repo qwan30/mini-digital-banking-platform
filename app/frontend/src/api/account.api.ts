@@ -28,5 +28,15 @@ export const accountApi = {
       currency: 'VND' // Hardcoded for this iteration based on DESIGN.md
     })
     return response.data.data
+  },
+
+  deposit: async (accountId: string, amount: string): Promise<AccountResponse> => {
+    const response = await apiClient.post<{ data: AccountResponse }>(`/accounts/${accountId}/deposit`, { amount })
+    return response.data.data
+  },
+
+  withdraw: async (accountId: string, amount: string): Promise<AccountResponse> => {
+    const response = await apiClient.post<{ data: AccountResponse }>(`/accounts/${accountId}/withdraw`, { amount })
+    return response.data.data
   }
 }
