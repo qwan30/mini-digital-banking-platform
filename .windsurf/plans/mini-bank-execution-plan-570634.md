@@ -691,12 +691,12 @@ Three reference repos live under `reference/`. Read only the cited files before 
   - **Done when:** Back button. Account number + status Badge. Balance hero with AnimatedBalance (`text-4xl font-mono`). Action buttons (Deposit/Withdraw/Transfer). TransactionsTable with filters and pagination. SUSPENDED account shows warning Alert with disabled CTAs. Matches `FE-03` SCR-04 wireframe.
   - **Tests:** Render with mock account + transactions; suspended account state test.
 
-- **T1B.4.5 — Build Create Account page (SCR-05)**
+- [x] **T1B.4.5 — Build Create Account page (SCR-05)**
   - **Files:** `src/app/(protected)/accounts/new/page.tsx`
   - **Done when:** Currency selection (default VND). Create button. On success: toast + redirect to `/accounts`. Uses `useMutation` with `accountKeys.all()` invalidation.
   - **Tests:** Form submit test; success redirect test.
 
-- **T1B.4.6 — Build Accounts list page**
+- [x] **T1B.4.6 — Build Accounts list page**
   - **Files:** `src/app/(protected)/accounts/page.tsx`
   - **Done when:** Grid of AccountCards. "New Account" CTA button. Links to account detail.
   - **Tests:** Render test with multiple accounts.
