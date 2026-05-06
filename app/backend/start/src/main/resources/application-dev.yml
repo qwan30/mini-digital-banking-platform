@@ -28,3 +28,8 @@ logging:
     root: INFO
     com.minibank: DEBUG
     org.hibernate.SQL: DEBUG
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+    expiry-seconds: ${APP_JWT_EXPIRY_SECONDS:3600}

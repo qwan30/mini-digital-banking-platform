@@ -22,3 +22,8 @@ management:
       enabled: true
     readinessstate:
       enabled: true
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:}
+    expiry-seconds: ${APP_JWT_EXPIRY_SECONDS:3600}

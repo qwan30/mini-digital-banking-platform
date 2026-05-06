@@ -19,6 +19,7 @@
 |---------|------------|-------------|------------------------------------------------|
 | 0.1     | 2026-05-01 | [Author Name] | Initial draft                                  |
 | 1.0     | 2026-05-01 | [Author Name] | Full CI/CD + Deployment — all sections complete |
+| 1.1     | 2026-05-06 | Cascade     | Clarified JWT secret encoding for T1.3.6       |
 
 ---
 
@@ -648,8 +649,8 @@ Configure in GitHub → Settings → Branches → Branch protection rules for `m
 DB_USERNAME=minibank_user
 DB_PASSWORD=CHANGE_ME_STRONG_PASSWORD
 
-# JWT — MUST be at least 256 bits (32+ chars) for HS256
-JWT_SECRET=CHANGE_ME_AT_LEAST_32_CHARACTERS_LONG_SECRET_KEY
+# JWT — base64-encoded secret whose decoded value is at least 256 bits for HS256
+JWT_SECRET=BASE64_ENCODED_32_BYTE_MINIMUM_SECRET
 
 # App
 SPRING_PROFILES_ACTIVE=local

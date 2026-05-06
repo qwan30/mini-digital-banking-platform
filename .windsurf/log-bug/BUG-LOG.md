@@ -13,6 +13,12 @@ Format per entry:
 
 ---
 
+## 2026-05-06 11:13 — [T1.3.6] Spring could not choose the JWT provider constructor
+- **Symptom:** `mvn test` failed in `ContextLoadsTest` with `Failed to instantiate [com.minibank.application.security.JwtProvider]: No default constructor found`.
+- **Root cause:** `JwtProvider` had both a production constructor and a package-private clock-injected constructor for deterministic tests. Without an explicit injection marker, Spring did not know which constructor to use.
+- **Fix:** Added `@Autowired` to the production constructor that receives `app.jwt.secret` and `app.jwt.expiry-seconds`, while keeping the clock-injected constructor package-private for tests.
+- **Commit:** `[T1.3.6] add JWT provider`
+
 ## 2026-05-06 10:51 — [T1.3.5] Start smoke test failed after auth service wiring because JPA repositories were disabled
 - **Symptom:** `mvn test` failed in `ContextLoadsTest` with `No qualifying bean of type 'com.minibank.infrastructure.user.UserJpaRepository' available`.
 - **Root cause:** The lightweight `test` profile excludes JDBC/JPA/Flyway auto-configuration, but full component scanning still creates `UserRepositoryAdapter`, which requires `UserJpaRepository`.

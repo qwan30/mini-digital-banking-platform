@@ -20,6 +20,7 @@
 | 0.1     | 2026-05-01 | [Author Name] | Initial draft                    |
 | 1.0     | 2026-05-01 | [Author Name] | Full Test Plan — all sections    |
 | 1.1     | 2026-05-06 | Cascade     | Documented T1.3.5 registration automated coverage |
+| 1.2     | 2026-05-06 | Cascade     | Documented T1.3.6 JWT provider automated coverage |
 
 ---
 
@@ -536,6 +537,8 @@ void transfer_sameIdempotencyKey_concurrentRequests_noDoubleCharge()
 | TC-310 | API response never contains `password` field                  | Any      | Parse all response bodies; assert no `password` key    |
 | TC-311 | SQL injection attempt in `email` field on register            | 400      | Treated as invalid input; no DB error surfaced          |
 | TC-312 | Token signed with rotated (old) secret returns 401            | 401      | `UNAUTHORIZED` — verifies secret rotation handling      |
+
+T1.3.6 automated coverage maps JWT provider behavior to `JwtProviderTest`: token issue/parse roundtrip with `sub`, `role`, `iat`, and `exp`; invalid signature rejection; and expired-token rejection.
 
 ---
 
