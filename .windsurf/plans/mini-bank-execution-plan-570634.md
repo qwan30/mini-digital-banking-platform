@@ -492,6 +492,342 @@ Three reference repos live under `reference/`. Read only the cited files before 
 
 ---
 
+# Phase 1B — Frontend (Bonus: Revolut-Inspired Web App)
+
+**Goal:** Build a production-quality, mobile-first Next.js 16 web app that consumes all Phase 1 backend APIs, following the Revolut-inspired design system defined in `DESIGN.md` and detailed in `docs/UI/FE-01` through `FE-04`.
+
+**Tech stack:** Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui · Motion · React Hook Form + Zod · TanStack Query · TanStack Table · Zustand · Recharts
+
+**Frontend conventions (supplement to plan conventions):**
+
+- **File structure:** Follow the App Router layout in `docs/UI/FE-01_UI_Requirements.md` §3.
+- **Forms:** React Hook Form + Zod for every form. No custom validation logic in components.
+- **Data fetching:** TanStack Query for all server state. Zustand only for auth/client state.
+- **Components:** shadcn/ui (New York style) for all UI primitives. No custom low-level components.
+- **Amounts:** Always `string` from API. Use `Intl.NumberFormat` for display; integer-cent arithmetic for client-side calculations. Never `parseFloat` for display.
+- **Design tokens:** All colors, fonts, radii, and spacing from `DESIGN.md` §2–§5 via Tailwind `@theme` in `globals.css`.
+
+---
+
+## M1B.0 — Frontend Project Bootstrap
+
+- **T1B.0.1 — Initialize Next.js 16 project**
+  - **Files:** `app/frontend/` directory with `package.json`, `tsconfig.json`, `next.config.ts`
+  - **Done when:** `npx create-next-app@latest` creates project with TypeScript, Tailwind, ESLint, App Router, `src/` dir, and `@/*` import alias.
+  - **Tests:** `npm run dev` starts on port 3000.
+
+- **T1B.0.2 — Install core dependencies**
+  - **Files:** `package.json`
+  - **Done when:** `@tanstack/react-query`, `@tanstack/react-table`, `react-hook-form`, `@hookform/resolvers`, `zod`, `axios`, `next-themes`, `motion`, `recharts`, `zustand`, `sonner`, `lucide-react` are installed.
+  - **Tests:** `npm run build` succeeds with no missing deps.
+
+- **T1B.0.3 — Initialize shadcn/ui**
+  - **Files:** `components.json`, `src/lib/utils.ts`, `src/components/ui/`
+  - **Done when:** `npx shadcn@latest init` completes with New York style + CSS variables.
+  - **Tests:** Import from `@/components/ui/button` resolves.
+
+- **T1B.0.4 — Install shadcn/ui components**
+  - **Files:** `src/components/ui/*.tsx`
+  - **Done when:** button, card, input, label, form, select, sheet, dialog, alert, badge, skeleton, separator, sonner, avatar, dropdown-menu, table, pagination are added.
+  - **Tests:** All imports resolve; `npm run build` passes.
+
+- **T1B.0.5 — Add environment config**
+  - **Files:** `.env.local`, `.env.example`
+  - **Done when:** `NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api/v1` is configured.
+  - **Tests:** Environment variable accessible at runtime.
+
+**Gate M1B.0:** `npm run dev` renders a blank Next.js page; all shadcn/ui components importable; build passes.
+
+---
+
+## M1B.1 — Design System & Global Tokens
+
+- **T1B.1.1 — Configure Tailwind v4 @theme tokens**
+  - **Files:** `src/app/globals.css`
+  - **Done when:** All `--color-rui-*` tokens, `--font-display/body/mono`, `--radius-*` from `DESIGN.md` §2–§5 are defined in `@theme {}`. shadcn/ui CSS variable overrides (`:root`, `.dark`) match `docs/UI/FE-02_Design_System.md` §2.1.
+  - **Tests:** Tailwind classes `bg-rui-dark`, `text-rui-teal`, `font-display`, `rounded-pill` resolve.
+
+- **T1B.1.2 — Configure fonts (Aeonik Pro fallback + Inter + JetBrains Mono)**
+  - **Files:** `src/app/layout.tsx`
+  - **Done when:** Display font (Plus Jakarta Sans as Aeonik Pro fallback), Inter, and JetBrains Mono loaded via `next/font/google` with CSS variables. Body uses `font-body`.
+  - **Tests:** Headings render in display font; body in Inter; amounts in mono.
+  - **Note:** Aeonik Pro is commercial — use Plus Jakarta Sans (weight 500, geometric grotesque) as open-source substitute unless user provides Aeonik Pro files.
+
+- **T1B.1.3 — Add Revolut utility CSS classes**
+  - **Files:** `src/app/globals.css`
+  - **Done when:** `.display-mega`, `.display-hero`, `.heading-section`, `.amount` utility classes match `DESIGN.md` §3 typography hierarchy.
+  - **Tests:** Visual check that typography classes render correctly.
+
+- **T1B.1.4 — Override shadcn/ui Button with Revolut pill system**
+  - **Files:** `src/components/ui/button.tsx`
+  - **Done when:** Default variant uses `#191c1f` bg, `9999px` radius, `14px 32px` padding. Secondary, outline, ghost, destructive variants match `DESIGN.md` §4 and `docs/UI/FE-02` §6.
+  - **Tests:** All 5 button variants render with pill shape and correct colors.
+
+- **T1B.1.5 — Add dark mode support**
+  - **Files:** `src/components/providers.tsx`, `src/app/layout.tsx`
+  - **Done when:** `next-themes` ThemeProvider wraps app; `.dark` CSS variables from `FE-02` §10 apply. Toggle works.
+  - **Tests:** Switching theme updates background/text colors.
+
+- **T1B.1.6 — Add Motion animation tokens**
+  - **Files:** `src/lib/animations.ts`
+  - **Done when:** `fadeUp`, `stagger`, `spring` animation presets match `docs/UI/FE-02` §8.1.
+  - **Tests:** Import and type-check passes.
+
+**Gate M1B.1:** App renders with Revolut color palette, pill buttons, correct fonts, and dark mode toggle. No shadows anywhere.
+
+---
+
+## M1B.2 — Auth Infrastructure & Screens
+
+- **T1B.2.1 — Add Zustand auth store**
+  - **Files:** `src/store/auth.store.ts`
+  - **Done when:** Store manages `token`, `user`, `isAuth`, `login()`, `logout()` per `docs/UI/FE-04` §2.2. Token stored in memory + httpOnly cookie.
+  - **Tests:** Unit tests for login/logout state transitions.
+
+- **T1B.2.2 — Add Axios API client with interceptors**
+  - **Files:** `src/api/client.ts`
+  - **Done when:** Base URL from env; request interceptor attaches JWT + `X-Correlation-Id`; response interceptor handles 401 → logout + redirect per `FE-04` §2.3.
+  - **Tests:** Interceptor unit tests.
+
+- **T1B.2.3 — Add auth API module**
+  - **Files:** `src/api/auth.api.ts`
+  - **Done when:** `register()` and `login()` call correct endpoints with typed responses.
+  - **Tests:** Type-check passes.
+
+- **T1B.2.4 — Add Next.js auth middleware**
+  - **Files:** `src/middleware.ts`
+  - **Done when:** `/login`, `/register` are public; all other routes require `auth-token` cookie; authenticated users redirected away from public routes per `FE-04` §2.4.
+  - **Tests:** Manual middleware behavior verification.
+
+- **T1B.2.5 — Add Zod auth schemas**
+  - **Files:** `src/lib/schemas/auth.schema.ts`
+  - **Done when:** `loginSchema` and `registerSchema` match `docs/UI/FE-03` SCR-01/SCR-02 specs including password strength rules and confirmPassword refinement.
+  - **Tests:** Schema validation unit tests for valid/invalid inputs.
+
+- **T1B.2.6 — Build Login page (SCR-01)**
+  - **Files:** `src/app/(public)/login/page.tsx`
+  - **Done when:** Layout matches `FE-03` SCR-01 wireframe. React Hook Form + Zod. shadcn/ui Input, Button, Alert. States: initial (auto-focus email), typing (button enabled when valid), submitting (spinner), 401 error (Alert destructive), success (redirect to `/dashboard`). Password show/hide toggle.
+  - **Tests:** Render test; form validation test; error display test.
+
+- **T1B.2.7 — Build Register page (SCR-02)**
+  - **Files:** `src/app/(public)/register/page.tsx`, `src/components/password-strength.tsx`
+  - **Done when:** Layout matches `FE-03` SCR-02 wireframe. Full name, email, password with Motion strength bar, confirm password. 409 duplicate email shows inline on email field. Success → toast + redirect `/login`.
+  - **Tests:** Render test; Zod validation test; password strength component test.
+
+- **T1B.2.8 — Add TanStack Query provider**
+  - **Files:** `src/components/providers.tsx` update
+  - **Done when:** `QueryClientProvider` wraps app with `staleTime: 30_000`, `retry: 1`, `refetchOnWindowFocus: false`. DevTools included in dev.
+  - **Tests:** Provider renders without error.
+
+**Gate M1B.2:** Register → duplicate email returns inline error → Login → invalid credentials shows Alert → valid login stores JWT and redirects to dashboard.
+
+---
+
+## M1B.3 — Dashboard & Account Cards
+
+- **T1B.3.1 — Add protected layout with sidebar/bottom nav**
+  - **Files:** `src/app/(protected)/layout.tsx`, `src/components/sidebar.tsx`, `src/components/bottom-nav.tsx`
+  - **Done when:** Desktop shows 240px sidebar with nav links (Dashboard, Accounts, Transfer, Profile). Mobile shows bottom tab nav. Auth guard redirects to login if no token. User avatar + name in nav.
+  - **Tests:** Responsive layout renders correctly at mobile and desktop widths.
+
+- **T1B.3.2 — Add account API module and React Query hooks**
+  - **Files:** `src/api/account.api.ts`, `src/hooks/useAccounts.ts`
+  - **Done when:** `accountApi.list()`, `.getById()`, `.create()`, `.deposit()`, `.withdraw()` implemented. `useAccounts()`, `useAccount(id)` query hooks with `accountKeys` factory per `FE-04` §5.2.
+  - **Tests:** Hook type-check; query key structure test.
+
+- **T1B.3.3 — Add TypeScript types**
+  - **Files:** `src/types/api.types.ts`, `src/types/account.types.ts`, `src/types/transaction.types.ts`
+  - **Done when:** `ApiResponse<T>`, `PaginatedResponse<T>`, `ApiError`, `Account`, `Transaction`, and related types match `FE-04` §4 exactly. Amounts are `string`, never `number`.
+  - **Tests:** Type compilation passes.
+
+- **T1B.3.4 — Add amount/date formatting utilities**
+  - **Files:** `src/lib/format.ts`
+  - **Done when:** `formatAmount()` uses `Intl.NumberFormat('vi-VN')`. `formatDate()` uses relative/absolute formatting. `addAmounts()`, `subtractAmounts()` use integer-cent arithmetic per `FE-04` §9.2.
+  - **Tests:** Unit tests for formatting edge cases.
+
+- **T1B.3.5 — Add error message catalog**
+  - **Files:** `src/lib/error-messages.ts`
+  - **Done when:** `parseApiError()` and `getUserMessage()` match `FE-04` §8.1. All 11 error codes mapped.
+  - **Tests:** Unit tests for error parsing.
+
+- **T1B.3.6 — Build AnimatedBalance component**
+  - **Files:** `src/components/animated-balance.tsx`
+  - **Done when:** Motion `useMotionValue` count-up animation on mount per `FE-02` §8.2. Renders in mono font.
+  - **Tests:** Component renders and displays formatted amount.
+
+- **T1B.3.7 — Build AccountCard component**
+  - **Files:** `src/components/account-card.tsx`
+  - **Done when:** shadcn/ui Card with `border-l-4 border-l-primary`. Shows account number (mono), status Badge, AnimatedBalance, and quick action buttons (Deposit/Withdraw/Transfer). Matches `FE-02` §7.1.
+  - **Tests:** Render test with mock account data.
+
+- **T1B.3.8 — Build Dashboard page (SCR-03)**
+  - **Files:** `src/app/(protected)/dashboard/page.tsx`, `src/components/dashboard-skeleton.tsx`
+  - **Done when:** Greeting with user name + date. Total balance card with AnimatedBalance. Account cards grid (1-col mobile, 2-col desktop) with Motion stagger entrance. Recent 5 transactions list. Skeleton loaders while loading. Empty state with "Create your first account" CTA. Layout matches `FE-03` SCR-03 wireframe.
+  - **Tests:** Render test with mock data; empty state render test; skeleton visibility during loading.
+
+**Gate M1B.3:** Dashboard shows real account data from backend. Balance counts up on load. Account cards stagger in. Empty state shows correctly for new users. Skeleton loaders appear during fetch.
+
+---
+
+## M1B.4 — Account Detail & Transaction Table
+
+- [x] **T1B.4.1 — Add transaction API module and React Query hooks**
+  - **Files:** `src/api/transaction.api.ts`, `src/hooks/useTransactions.ts`
+  - **Done when:** `transactionApi.getHistory()` with pagination params. `useTransactionHistory()` hook with `transactionKeys` factory, `placeholderData` for smooth pagination per `FE-04` §5.2.
+  - **Tests:** Hook type-check passes.
+
+- [x] **T1B.4.2 — Build TransactionsTable with TanStack Table**
+  - **Files:** `src/components/transactions-table.tsx`
+  - **Done when:** TanStack Table with shadcn/ui Table as render layer. Columns: Type (Badge), Amount (signed, colored), Balance After (mono), Date (sortable). Server-side pagination. Type filter via shadcn/ui Select. Column sorting. Matches `FE-03` SCR-04 wireframe and `FE-02` §7.3 implementation.
+  - **Tests:** Table renders with mock data; pagination controls work; filter updates query.
+
+- [x] **T1B.4.3 — Build TransactionDetail Sheet/Dialog**
+  - **Files:** `src/components/transaction-detail.tsx`
+  - **Done when:** Mobile: shadcn/ui Sheet (bottom). Desktop: shadcn/ui Dialog. Shows Amount, Reference, Date, Balance After, Transaction ID (mono, copyable). Matches `FE-03` SCR-04 detail spec.
+  - **Tests:** Sheet opens on row click; displays correct data.
+
+- [x] **T1B.4.4 — Build Account Detail page (SCR-04)**
+  - **Files:** `src/app/(protected)/accounts/[accountId]/page.tsx`
+  - **Done when:** Back button. Account number + status Badge. Balance hero with AnimatedBalance (`text-4xl font-mono`). Action buttons (Deposit/Withdraw/Transfer). TransactionsTable with filters and pagination. SUSPENDED account shows warning Alert with disabled CTAs. Matches `FE-03` SCR-04 wireframe.
+  - **Tests:** Render with mock account + transactions; suspended account state test.
+
+- **T1B.4.5 — Build Create Account page (SCR-05)**
+  - **Files:** `src/app/(protected)/accounts/new/page.tsx`
+  - **Done when:** Currency selection (default VND). Create button. On success: toast + redirect to `/accounts`. Uses `useMutation` with `accountKeys.all()` invalidation.
+  - **Tests:** Form submit test; success redirect test.
+
+- **T1B.4.6 — Build Accounts list page**
+  - **Files:** `src/app/(protected)/accounts/page.tsx`
+  - **Done when:** Grid of AccountCards. "New Account" CTA button. Links to account detail.
+  - **Tests:** Render test with multiple accounts.
+
+**Gate M1B.4:** Account detail page shows balance hero, action buttons, and paginated transaction table with type filter and sorting. Row click opens detail sheet. Create account flow works end-to-end.
+
+---
+
+## M1B.5 — Transfer, Deposit, Withdraw Flows
+
+- **T1B.5.1 — Add Zod schemas for transfer/deposit/withdraw**
+  - **Files:** `src/lib/schemas/transfer.schema.ts`, `deposit.schema.ts`, `withdraw.schema.ts`
+  - **Done when:** Schemas match `FE-04` §7.2 exactly. Transfer validates self-transfer. Withdraw validates against available balance.
+  - **Tests:** Schema unit tests for all edge cases.
+
+- **T1B.5.2 — Add useTransfer mutation hook**
+  - **Files:** `src/hooks/useTransfer.ts`
+  - **Done when:** `useRef(crypto.randomUUID())` for idempotency key. Same key kept on error; new key on success. Invalidates `accountKeys.all()` on success. Matches `FE-04` §5.2.
+  - **Tests:** Hook type-check; idempotency key behavior test.
+
+- **T1B.5.3 — Build Transfer page — 3-step flow (SCR-06/07/08)**
+  - **Files:** `src/app/(protected)/transfer/page.tsx`, `src/components/transfer-form.tsx`
+  - **Done when:** Single-page multi-step: Input → Review → Result. One React Hook Form instance spans all steps. Step 1: From account Select, To account Input (mono), Amount Input with quick-amount pills, Reference Textarea. Real-time balance check. Step 2: Review Card with all details + "Confirm & Send" destructive button. Step 3: Success with Motion checkmark SVG animation + transaction details, or Error with Alert + "Try Again". Matches `FE-03` SCR-06/07/08 wireframes.
+  - **Tests:** Multi-step navigation test; form persistence across steps; success/error state rendering.
+
+- **T1B.5.4 — Build Deposit page (SCR-09)**
+  - **Files:** `src/app/(protected)/deposit/[accountId]/page.tsx`
+  - **Done when:** Current balance display. Amount input with quick-amount pills. On success: balance refetches with AnimatedBalance count-up, toast, form reset. Matches `FE-03` SCR-09 spec. Uses `useDeposit()` mutation.
+  - **Tests:** Form submit test; balance update test.
+
+- **T1B.5.5 — Build Withdraw page (SCR-10)**
+  - **Files:** `src/app/(protected)/withdraw/[accountId]/page.tsx`
+  - **Done when:** Available balance prominent. Amount input with real-time "remaining after" calculation. Exceeds-balance warning in danger color. "Withdraw all" ghost button. Submit disabled if amount > balance. Matches `FE-03` SCR-10 spec. Uses `useWithdraw()` mutation.
+  - **Tests:** Real-time balance check test; exceeds-balance UI test.
+
+- **T1B.5.6 — Add useDeposit and useWithdraw mutation hooks**
+  - **Files:** `src/hooks/useAccounts.ts` update
+  - **Done when:** Both hooks invalidate `accountKeys.all()`, `accountKeys.byId()`, and `transactionKeys.history()` on success. `useDeposit` includes optimistic update with rollback per `FE-04` §9.1.
+  - **Tests:** Cache invalidation behavior test.
+
+**Gate M1B.5:** Transfer 3-step flow works end-to-end with idempotency. Deposit updates balance with animation. Withdraw prevents overdraft client-side. All error states display user-friendly messages from error catalog.
+
+---
+
+## M1B.6 — Profile, Error Boundaries & Polish
+
+- **T1B.6.1 — Build Profile page (SCR-11)**
+  - **Files:** `src/app/(protected)/profile/page.tsx`
+  - **Done when:** Avatar with initials. Full name + email. Account count + member since. Theme toggle (light/dark via `next-themes`). Sign Out button (destructive ghost) → clears auth → redirect `/login`. Matches `FE-03` SCR-11 spec.
+  - **Tests:** Sign out clears state and redirects.
+
+- **T1B.6.2 — Add 404 Not Found page (SCR-12)**
+  - **Files:** `src/app/not-found.tsx`
+  - **Done when:** Custom 404 with "Go Home" CTA. Matches design system styling.
+  - **Tests:** Navigating to unknown route shows 404.
+
+- **T1B.6.3 — Add Error Boundary (SCR-13)**
+  - **Files:** `src/app/error.tsx`, `src/app/(protected)/error.tsx`
+  - **Done when:** Catches runtime errors. Shows "Something went wrong" with "Try Again" button. Logs error.
+  - **Tests:** Error boundary catches thrown error.
+
+- **T1B.6.4 — Add page transitions with Motion**
+  - **Files:** `src/components/page-transition.tsx`
+  - **Done when:** `AnimatePresence` wraps route content with `fadeUp` transition. Respects `useReducedMotion()`.
+  - **Tests:** Transition renders smoothly on route change.
+
+- **T1B.6.5 — Add Balance Trend chart (P1)**
+  - **Files:** `src/components/balance-chart.tsx`
+  - **Done when:** Recharts AreaChart with gradient fill, auto dark-mode colors via CSS variables. Displayed on desktop dashboard. Matches `FE-02` §9.1.
+  - **Tests:** Chart renders with mock data.
+
+- **T1B.6.6 — Add Sonner toast provider**
+  - **Files:** `src/app/layout.tsx` update
+  - **Done when:** `<Toaster />` from sonner is mounted. All success/error operations use `toast.success()` / `toast.error()` per `FE-03` §Global toast patterns.
+  - **Tests:** Toast appears on deposit success.
+
+- **T1B.6.7 — Responsive audit — mobile 390px and desktop 1440px**
+  - **Files:** All page and component files as needed
+  - **Done when:** Every P0 screen renders correctly at 390px (single column, bottom nav) and 1440px (sidebar, multi-column grid). No overflow, no broken layouts.
+  - **Tests:** Manual visual check at both widths.
+
+**Gate M1B.6:** Profile page works with theme toggle and sign out. Error boundaries catch failures gracefully. All screens responsive at mobile and desktop. Animations are smooth with reduced-motion support.
+
+---
+
+## M1B.7 — Frontend Testing, CI & Documentation
+
+- **T1B.7.1 — Add Vitest + React Testing Library**
+  - **Files:** `vitest.config.ts`, `src/test/setup.ts`
+  - **Done when:** Test runner configured with jsdom environment and path aliases.
+  - **Tests:** A sample test runs.
+
+- **T1B.7.2 — Add unit tests for lib/ utilities**
+  - **Files:** `src/lib/__tests__/format.test.ts`, `error-messages.test.ts`, `schemas/*.test.ts`
+  - **Done when:** All Zod schemas, formatters, and error parser have test coverage.
+  - **Tests:** `npm test` passes.
+
+- **T1B.7.3 — Add component tests for critical flows**
+  - **Files:** `src/components/__tests__/*.test.tsx`
+  - **Done when:** AccountCard, AnimatedBalance, TransactionsTable, PasswordStrength, and TransferForm have render + interaction tests.
+  - **Tests:** All component tests pass.
+
+- **T1B.7.4 — Add E2E smoke test with Playwright**
+  - **Files:** `e2e/auth-flow.spec.ts`, `e2e/transfer-flow.spec.ts`, `playwright.config.ts`
+  - **Done when:** Register → Login → Create Account → Deposit → Transfer → Verify History flow passes against running backend.
+  - **Tests:** `npx playwright test` passes.
+
+- **T1B.7.5 — Add frontend CI workflow**
+  - **Files:** `.github/workflows/frontend-ci.yml`
+  - **Done when:** PRs run `npm run lint`, `npm run build`, `npm test` for the frontend.
+  - **Tests:** Workflow passes on branch.
+
+- **T1B.7.6 — Add frontend Dockerfile**
+  - **Files:** `app/frontend/Dockerfile`
+  - **Done when:** Multi-stage build produces optimized Next.js standalone image.
+  - **Tests:** `docker build` succeeds; container serves on port 3000.
+
+- **T1B.7.7 — Update docker-compose with frontend service**
+  - **Files:** `docker-compose.yml`
+  - **Done when:** Frontend, backend, and Postgres start together. Frontend proxies API calls to backend.
+  - **Tests:** `docker compose up` → frontend accessible at `localhost:3000`, backend at `localhost:8080`.
+
+- **T1B.7.8 — Add frontend README**
+  - **Files:** `app/frontend/README.md`
+  - **Done when:** Contains setup, dev, build, test, Docker, design system reference, and project structure documentation.
+  - **Tests:** Manual doc review.
+
+**Phase 1B Final Gate:** Full-stack compose environment (frontend + backend + Postgres) runs locally. Register → Login → Dashboard → Create Account → Deposit → Transfer → View History → Sign Out flow works end-to-end in the browser. Frontend CI is green. All P0 screens match Revolut design system: pill buttons, zero shadows, correct typography, dark mode.
+
+---
+
 # Phase 2 — Microservice Split and Kafka
 
 **Goal:** Preserve Phase 1 functional behavior while splitting into independently deployable services and publishing transfer events asynchronously through Kafka.
@@ -832,9 +1168,10 @@ Three reference repos live under `reference/`. Read only the cited files before 
 | Phase | Milestones | Approx. tasks | Solo effort |
 |---|---:|---:|---:|
 | Phase 1 — Modular Monolith | 11 | ~95 | ~6 weeks |
+| Phase 1B — Frontend (Bonus) | 8 | ~48 | ~3 weeks |
 | Phase 2 — Microservices + Kafka | 7 | ~30 | ~3 weeks |
 | Phase 3 — Cloud + Hardening | 7 | ~25 | ~2 weeks |
-| **Total** | **25** | **~150** | **~11 weeks** |
+| **Total** | **33** | **~198** | **~14 weeks** |
 
 ---
 
