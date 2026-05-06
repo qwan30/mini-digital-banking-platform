@@ -3,6 +3,7 @@ package com.minibank.application.transfer;
 import com.minibank.domain.account.Account;
 import com.minibank.domain.account.AccountRepository;
 import com.minibank.domain.idempotency.IdempotencyLog;
+import com.minibank.domain.shared.event.EventPublisher;
 import com.minibank.domain.idempotency.IdempotencyLogRepository;
 import com.minibank.domain.shared.error.BusinessRuleException;
 import com.minibank.domain.shared.error.ErrorCode;
@@ -33,13 +34,16 @@ public class TransferServiceImpl implements TransferService {
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
     private final IdempotencyLogRepository idempotencyLogs;
+    private final EventPublisher eventPublisher;
 
     public TransferServiceImpl(AccountRepository accounts,
                                TransactionRepository transactions,
-                               IdempotencyLogRepository idempotencyLogs) {
+                               IdempotencyLogRepository idempotencyLogs,
+                               EventPublisher eventPublisher) {
         this.accounts = accounts;
         this.transactions = transactions;
         this.idempotencyLogs = idempotencyLogs;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -140,6 +144,17 @@ public class TransferServiceImpl implements TransferService {
 
         log.info("transfer from={} to={} amount={} correlationGroupId={}",
             sender.id(), receiver.id(), command.amount(), correlationGroupId);
+
+        // 11. Publish domain event for downstream consumers (notifications, analytics)
+        try {
+            eventPublisher.publish(new com.minibank.domain.transaction.TransferCompleted(
+                correlationGroupId, sender.id(), receiver.id(), command.amount(),
+                sender.currency().name(), now));
+        } catch (Exception e) {
+            log.warn("Failed to publish TransferCompleted event transferId={}: {}",
+                correlationGroupId, e.getMessage());
+        }
+
         return response;
     }
 
