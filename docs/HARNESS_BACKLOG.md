@@ -35,5 +35,33 @@ proposed | accepted | implemented | rejected
 
 ## Items
 
-No backlog items yet.
+## Missing Harness Capability
+
+### Title
+
+Repeatable documentation evidence refresh script.
+
+### Discovered While
+
+2026-06-16 documentation and README refresh execution.
+
+### Current Pain
+
+README and source-of-truth docs need synchronized counts for modules, mappings,
+migrations, routes, tests, workflows, and GitNexus graph state. Today that
+evidence is recomputed with ad hoc shell commands before each docs refresh.
+
+### Suggested Improvement
+
+Add a script that emits a Markdown or JSON evidence snapshot for
+`docs/reference/engineering-metrics.md`,
+`docs/reference/repository-status.md`, and README metric tables.
+
+### Risk
+
+normal
+
+### Status
+
+proposed
 
