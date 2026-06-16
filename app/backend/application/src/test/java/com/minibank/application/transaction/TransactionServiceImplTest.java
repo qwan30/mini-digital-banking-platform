@@ -1,9 +1,13 @@
 package com.minibank.application.transaction;
 
+import com.minibank.application.audit.AuditService;
 import com.minibank.domain.account.Account;
 import com.minibank.domain.account.AccountRepository;
 import com.minibank.domain.account.AccountStatus;
+import com.minibank.domain.account.AccountType;
 import com.minibank.domain.account.CurrencyCode;
+import com.minibank.domain.audit.AuditAction;
+import com.minibank.domain.audit.AuditResult;
 import com.minibank.domain.shared.error.BusinessRuleException;
 import com.minibank.domain.shared.error.NotFoundException;
 import com.minibank.domain.transaction.TransactionRepository;
@@ -18,7 +22,9 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -28,14 +34,15 @@ class TransactionServiceImplTest {
 
     private final AccountRepository accounts = mock(AccountRepository.class);
     private final TransactionRepository transactions = mock(TransactionRepository.class);
-    private final TransactionServiceImpl service = new TransactionServiceImpl(accounts, transactions);
+    private final AuditService auditService = mock(AuditService.class);
+    private final TransactionServiceImpl service = new TransactionServiceImpl(accounts, transactions, auditService);
 
     private final UUID userId = UUID.randomUUID();
     private final UUID accountId = UUID.randomUUID();
 
     private Account activeAccount(BigDecimal balance) {
         return new Account(accountId, userId, "ACC-TEST", balance,
-            CurrencyCode.VND, AccountStatus.ACTIVE, Instant.now(), Instant.now());
+            CurrencyCode.VND, AccountType.CHECKING, AccountStatus.ACTIVE, Instant.now(), Instant.now());
     }
 
     // ─── Deposit ───
@@ -51,6 +58,8 @@ class TransactionServiceImplTest {
         assertThat(result.type()).isEqualTo(TransactionType.DEPOSIT);
         assertThat(result.balanceBefore()).isEqualByComparingTo(new BigDecimal("100.00"));
         assertThat(result.balanceAfter()).isEqualByComparingTo(new BigDecimal("300.00"));
+        verify(auditService).logMoneyMovement(eq(userId), eq(accountId), eq(AuditAction.DEPOSIT),
+            eq(AuditResult.SUCCESS), any(), eq("Deposit completed"));
     }
 
     @Test
@@ -64,7 +73,7 @@ class TransactionServiceImplTest {
     @Test
     void depositThrowsForInactiveAccount() {
         Account frozen = new Account(accountId, userId, "ACC-F", BigDecimal.ZERO,
-            CurrencyCode.VND, AccountStatus.FROZEN, Instant.now(), Instant.now());
+            CurrencyCode.VND, AccountType.CHECKING, AccountStatus.FROZEN, Instant.now(), Instant.now());
         when(accounts.findByIdForUpdate(accountId)).thenReturn(Optional.of(frozen));
         assertThatThrownBy(() -> service.deposit(new DepositCommand(accountId, userId, BigDecimal.ONE)))
             .isInstanceOf(BusinessRuleException.class)
@@ -91,6 +100,8 @@ class TransactionServiceImplTest {
         assertThat(result.type()).isEqualTo(TransactionType.WITHDRAW);
         assertThat(result.balanceBefore()).isEqualByComparingTo(new BigDecimal("1000.00"));
         assertThat(result.balanceAfter()).isEqualByComparingTo(new BigDecimal("400.00"));
+        verify(auditService).logMoneyMovement(eq(userId), eq(accountId), eq(AuditAction.WITHDRAW),
+            eq(AuditResult.SUCCESS), any(), eq("Withdraw completed"));
     }
 
     @Test
@@ -112,7 +123,7 @@ class TransactionServiceImplTest {
     @Test
     void withdrawThrowsForInactiveAccount() {
         Account frozen = new Account(accountId, userId, "ACC-F", new BigDecimal("100.00"),
-            CurrencyCode.VND, AccountStatus.FROZEN, Instant.now(), Instant.now());
+            CurrencyCode.VND, AccountType.CHECKING, AccountStatus.FROZEN, Instant.now(), Instant.now());
         when(accounts.findByIdForUpdate(accountId)).thenReturn(Optional.of(frozen));
         assertThatThrownBy(() -> service.withdraw(new WithdrawCommand(accountId, userId, BigDecimal.ONE)))
             .isInstanceOf(BusinessRuleException.class)

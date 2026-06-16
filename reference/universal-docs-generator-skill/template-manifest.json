@@ -1,0 +1,30 @@
+{
+  "name": "universal-docs-generator-skill",
+  "version": "1.0.0",
+  "description": "Reusable software project documentation template and AI skill for generating docs from requirements.",
+  "created_for": "General software projects",
+  "folders": [
+    "00-overview",
+    "01-business",
+    "02-product",
+    "03-requirements",
+    "04-architecture",
+    "05-api",
+    "06-database",
+    "07-flows",
+    "08-ui-ux",
+    "09-testing",
+    "10-deployment",
+    "11-operations",
+    "12-handover"
+  ],
+  "placeholders": [
+    "{{PROJECT_NAME}}",
+    "{{VERSION}}",
+    "{{OWNER}}",
+    "{{AUTHOR}}",
+    "{{DATE}}",
+    "{{TBD}}"
+  ],
+  "skill_entrypoint": "skill/SKILL.md"
+}

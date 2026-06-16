@@ -1,4 +1,5 @@
-export function formatAmount(amountStr: string, currency: string = 'VND'): string {
+export function formatAmount(amount: string | number, currency: string = 'VND'): string {
+  const amountStr = String(amount)
   // Try to parse the string safely. If it fails, return the string.
   try {
     const num = parseFloat(amountStr)

@@ -8,7 +8,7 @@ CREATE TABLE idempotency_log (
     user_id             UUID          NOT NULL,
     operation           VARCHAR(30)   NOT NULL,
     transaction_id      UUID,
-    response_payload    JSONB,
+    response_payload    TEXT,
     response_status     INTEGER       NOT NULL,
     created_at          TIMESTAMPTZ   NOT NULL DEFAULT now(),
     CONSTRAINT fk_idem_transaction FOREIGN KEY (transaction_id) REFERENCES transactions (id)

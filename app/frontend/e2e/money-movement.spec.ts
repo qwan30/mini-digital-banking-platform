@@ -1,79 +1,148 @@
 import { test, expect } from '@playwright/test';
 
+const appPort = process.env.PLAYWRIGHT_PORT ?? '3100';
+const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${appPort}`;
+
+const primaryAccount = {
+  accountId: '11111111-1111-4111-8111-111111111111',
+  userId: '11111111-1111-4111-8111-111111111101',
+  accountNumber: '123456789',
+  accountType: 'CHECKING',
+  balance: 50000,
+  currency: 'VND',
+  status: 'ACTIVE',
+  createdAt: '2026-05-23T00:00:00Z',
+};
+
+const receiverAccount = {
+  accountId: '22222222-2222-4222-8222-222222222222',
+  userId: '22222222-2222-4222-8222-222222222102',
+  accountNumber: '987654321',
+  accountType: 'SAVINGS',
+  balance: 10000,
+  currency: 'VND',
+  status: 'ACTIVE',
+  createdAt: '2026-05-23T00:00:00Z',
+};
+
+const meta = { requestId: 'e2e-request', timestamp: '2026-05-23T00:00:00Z' };
+
 test.describe('Money Movement Flows', () => {
   test.beforeEach(async ({ page }) => {
-    // Mock user profile
-    await page.route('**/api/users/me', async route => {
-      await route.fulfill({ json: { id: 'user-1', name: 'Test User' } });
-    });
+    await page.context().addCookies([
+      {
+        name: 'auth-token',
+        value: 'test-token',
+        url: appUrl,
+      },
+    ]);
 
-    // Mock accounts list
-    await page.route('**/api/accounts', async route => {
+    await page.route('**/users/me', async route => {
       await route.fulfill({
-        json: [
-          { id: 'acc-1', accountNumber: '123456789', balance: 50000, currency: 'VND', type: 'CHECKING' },
-          { id: 'acc-2', accountNumber: '987654321', balance: 10000, currency: 'VND', type: 'SAVINGS' }
-        ]
+        json: {
+          data: {
+            userId: primaryAccount.userId,
+            email: 'user@minibank.com',
+            fullName: 'Test User',
+            createdAt: '2026-05-23T00:00:00Z',
+          },
+          meta,
+        },
       });
     });
-    
-    // Mock single account details
-    await page.route('**/api/accounts/acc-1', async route => {
+
+    await page.route('**/accounts', async route => {
       await route.fulfill({
-        json: { id: 'acc-1', accountNumber: '123456789', balance: 50000, currency: 'VND', type: 'CHECKING' }
+        json: { data: [primaryAccount, receiverAccount], meta },
+      });
+    });
+
+    await page.route(`**/accounts/${primaryAccount.accountId}`, async route => {
+      await route.fulfill({
+        json: { data: primaryAccount, meta },
       });
     });
   });
 
   test('Deposit Flow', async ({ page }) => {
-    // Mock deposit endpoint
-    await page.route('**/api/accounts/acc-1/deposit', async route => {
-      await route.fulfill({ status: 200, json: { message: 'Success' } });
+    await page.route(`**/accounts/${primaryAccount.accountId}/deposit`, async route => {
+      await route.fulfill({
+        status: 200,
+        json: {
+          data: {
+            transactionId: '33333333-3333-4333-8333-333333333201',
+            accountId: primaryAccount.accountId,
+            type: 'DEPOSIT',
+            amount: 500000,
+            balanceBefore: 50000,
+            balanceAfter: 550000,
+            description: 'Deposit',
+            createdAt: '2026-05-23T00:00:00Z',
+          },
+          meta,
+        },
+      });
     });
 
-    await page.goto('/deposit/acc-1');
-    
-    // Wait for account info to load
+    await page.goto(`/deposit/${primaryAccount.accountId}`);
+
     await expect(page.getByText('Deposit to 123456789')).toBeVisible();
 
-    // Use quick amount button
     await page.getByRole('button', { name: '500K' }).click();
     await expect(page.getByLabel('Amount (VND)')).toHaveValue('500,000');
 
-    // Submit
     await page.getByRole('button', { name: 'Deposit' }).click();
 
-    // Wait for toast or success
     await expect(page.getByText('Deposit successful')).toBeVisible();
   });
 
   test('Transfer Flow', async ({ page }) => {
-    // Mock transfer endpoint
-    await page.route('**/api/transactions/transfer', async route => {
-      await route.fulfill({ status: 200, json: { message: 'Success' } });
+    await page.route('**/transactions/transfer', async route => {
+      await route.fulfill({
+        status: 201,
+        json: {
+          data: {
+            transferId: '44444444-4444-4444-8444-444444444301',
+            fromAccountId: primaryAccount.accountId,
+            toAccountId: receiverAccount.accountId,
+            amount: 20000,
+            senderBalanceAfter: 30000,
+            receiverBalanceAfter: 30000,
+            createdAt: '2026-05-23T00:00:00Z',
+          },
+          meta,
+        },
+      });
     });
 
     await page.goto('/transfer');
 
-    // Wait for accounts to load
-    await expect(page.getByText('Select account...')).toBeVisible();
+    await expect(page.getByText('Select account')).toBeVisible();
 
-    // Step 1: Input details
-    await page.getByText('Select account...').click();
-    await page.getByText('Checking • 123456789').click();
-    
-    await page.getByPlaceholder('e.g., 0123456789').fill('987654321');
-    await page.getByLabel('Amount (VND)').fill('20000');
-    
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByText('Select account').click();
+    await page.getByText(/123456789/).click();
 
-    // Step 2: Review
-    await expect(page.getByText('Review Transfer')).toBeVisible();
-    await expect(page.getByText('20,000 VND')).toBeVisible();
-    
-    await page.getByRole('button', { name: 'Confirm Transfer' }).click();
+    await page.getByLabel('To account number').fill(receiverAccount.accountId);
+    await page.getByLabel('Amount (VND)').fill('20,000');
 
-    // Step 3: Success
-    await expect(page.getByText('Transfer Successful')).toBeVisible();
+    await page.getByRole('button', { name: 'Review' }).click();
+
+    await expect(page.getByText('Review transfer')).toBeVisible();
+    await expect(page.getByText(/20\.000/)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Confirm & Send' }).click();
+
+    await expect(page.getByText('Money Sent!')).toBeVisible();
+  });
+
+  test('Withdraw Flow blocks amounts above the available balance', async ({ page }) => {
+    await page.goto(`/withdraw/${primaryAccount.accountId}`);
+
+    await expect(page.getByText('Withdraw from 123456789')).toBeVisible();
+
+    await page.getByLabel('Amount (VND)').fill('60,000');
+
+    await expect(page.getByText(/Exceeds available balance/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Withdraw', exact: true })).toBeDisabled();
   });
 });

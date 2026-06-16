@@ -1,12 +1,19 @@
-export interface ApiResponse<T> {
-  data: T
-  meta: { requestId: string; timestamp: string }
+export interface ApiMeta {
+  requestId: string
+  timestamp: string
 }
 
-export interface PaginatedResponse<T> {
-  data:       T[]
-  pagination: { page: number; size: number; totalElements: number; totalPages: number }
-  meta:       { requestId: string; timestamp: string }
+export interface Pagination {
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
+export interface ApiResponse<T> {
+  data: T
+  pagination?: Pagination
+  meta: ApiMeta
 }
 
 export interface ApiError {
@@ -15,5 +22,5 @@ export interface ApiError {
     message: string
     details: Array<{ field: string; message: string }>
   }
-  meta: { requestId: string; timestamp: string }
+  meta: ApiMeta
 }

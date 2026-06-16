@@ -4,11 +4,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
 import { use } from 'react';
 
 import { depositSchema, DepositFormData } from '@/lib/schemas/deposit.schema';
-import { formatAmount } from '@/lib/format';
 import { AnimatedBalance } from '@/components/animated-balance';
 import { parseApiError } from '@/lib/error-messages';
 import { useAccount, useDeposit } from '@/hooks/useAccounts';
@@ -41,7 +39,7 @@ export default function DepositPage({ params }: { params: Promise<{ accountId: s
         const parsed = parseApiError(error);
         if (parsed.code === 'VALIDATION_ERROR' && parsed.details?.length) {
           parsed.details.forEach(detail => {
-            form.setError(detail.field as any, { message: detail.message });
+            form.setError(detail.field as keyof DepositFormData, { message: detail.message });
           });
         }
       }
@@ -66,11 +64,9 @@ export default function DepositPage({ params }: { params: Promise<{ accountId: s
 
       <div className="text-center mb-8">
         <p className="text-sm text-muted-foreground mb-1">Current balance</p>
-        <AnimatedBalance 
-          value={account.balance} 
-          currency={account.currency}
-          className="text-3xl font-mono font-bold"
-        />
+        <div className="text-3xl font-mono font-bold">
+          <AnimatedBalance amount={account.balance} currency={account.currency} />
+        </div>
       </div>
 
       <Form {...form}>

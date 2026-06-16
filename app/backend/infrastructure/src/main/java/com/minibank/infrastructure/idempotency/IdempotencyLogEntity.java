@@ -29,7 +29,7 @@ public class IdempotencyLogEntity {
     @Column(name = "transaction_id")
     private UUID transactionId;
 
-    @Column(name = "response_payload", columnDefinition = "jsonb")
+    @Column(name = "response_payload", columnDefinition = "TEXT")
     private String responsePayload;
 
     @Column(name = "response_status", nullable = false)

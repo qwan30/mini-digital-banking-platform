@@ -46,7 +46,8 @@ public class AccountController {
         UUID userId = UUID.fromString(auth.getName());
         CreateAccountCommand command = new CreateAccountCommand(
             userId,
-            request != null ? request.currency() : null);
+            request != null ? request.currency() : null,
+            request != null ? request.accountType() : null);
         AccountResponse created = accountService.createAccount(command);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponses.ok(created));
     }

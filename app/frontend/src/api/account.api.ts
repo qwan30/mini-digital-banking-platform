@@ -1,42 +1,50 @@
 import { apiClient } from './client'
+import { ApiResponse } from '@/types/api.types'
+import { Transaction } from '@/types/transaction.types'
+
+export type AccountType = 'CHECKING' | 'SAVINGS' | 'CURRENT'
+export type AccountStatus = 'ACTIVE' | 'FROZEN' | 'CLOSED'
+
+export interface CreateAccountRequest {
+  accountType: AccountType
+  currency: 'VND'
+}
 
 export interface AccountResponse {
   accountId: string
+  userId?: string
   accountNumber: string
-  accountType: 'CHECKING' | 'SAVINGS'
+  accountType: AccountType
   balance: number
-  currency: string
-  status: 'ACTIVE' | 'INACTIVE' | 'FROZEN'
+  currency: 'VND'
+  status: AccountStatus
   createdAt: string
-  updatedAt: string
+  updatedAt?: string
 }
 
 export const accountApi = {
   getAccounts: async (): Promise<AccountResponse[]> => {
-    const response = await apiClient.get<{ data: AccountResponse[] }>('/accounts')
+    const response = await apiClient.get<ApiResponse<AccountResponse[]>>('/accounts')
     return response.data.data
   },
 
   getAccountDetails: async (accountId: string): Promise<AccountResponse> => {
-    const response = await apiClient.get<{ data: AccountResponse }>(`/accounts/${accountId}`)
+    const response = await apiClient.get<ApiResponse<AccountResponse>>(`/accounts/${accountId}`)
     return response.data.data
   },
 
-  createAccount: async (type: 'CHECKING' | 'SAVINGS'): Promise<AccountResponse> => {
-    const response = await apiClient.post<{ data: AccountResponse }>('/accounts', {
-      accountType: type,
-      currency: 'VND' // Hardcoded for this iteration based on DESIGN.md
-    })
+  createAccount: async (body: CreateAccountRequest): Promise<AccountResponse> => {
+    const response = await apiClient.post<ApiResponse<AccountResponse>>('/accounts', body)
     return response.data.data
   },
 
-  deposit: async (accountId: string, amount: string): Promise<AccountResponse> => {
-    const response = await apiClient.post<{ data: AccountResponse }>(`/accounts/${accountId}/deposit`, { amount })
+  deposit: async (accountId: string, amount: string): Promise<Transaction> => {
+    const response = await apiClient.post<ApiResponse<Transaction>>(`/accounts/${accountId}/deposit`, { amount })
     return response.data.data
   },
 
-  withdraw: async (accountId: string, amount: string): Promise<AccountResponse> => {
-    const response = await apiClient.post<{ data: AccountResponse }>(`/accounts/${accountId}/withdraw`, { amount })
+  withdraw: async (accountId: string, amount: string): Promise<Transaction> => {
+    const response = await apiClient.post<ApiResponse<Transaction>>(`/accounts/${accountId}/withdraw`, { amount })
     return response.data.data
   }
 }

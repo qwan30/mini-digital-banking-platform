@@ -58,10 +58,10 @@ export function BalanceChart({ data, currency = 'VND' }: BalanceChartProps) {
             fontSize: '12px',
           }}
           labelStyle={{ color: 'hsl(var(--muted-foreground))' }}
-          formatter={((value: number | string | undefined) => {
+          formatter={(value) => {
             const num = typeof value === 'number' ? value : parseFloat(String(value ?? '0'));
             return [formatAmount(num.toString(), currency), 'Balance'];
-          }) as any}
+          }}
         />
         <Area
           type="monotone"

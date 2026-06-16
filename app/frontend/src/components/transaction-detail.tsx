@@ -45,7 +45,7 @@ export function TransactionDetail({ transaction, onClose }: TransactionDetailPro
           <div className="text-center sm:text-left">
             <div className={`text-4xl font-mono font-medium ${getAmountColor(transaction)}`}>
               {getAmountSign(transaction)}
-              {formatAmount(transaction.amount, transaction.currency)}
+              {formatAmount(transaction.amount, transaction.currency ?? 'VND')}
             </div>
             <div className="text-sm text-muted-foreground mt-1">
               {formatDate(transaction.createdAt)}
@@ -62,13 +62,13 @@ export function TransactionDetail({ transaction, onClose }: TransactionDetailPro
 
             <div className="flex justify-between items-center">
               <span className="text-sm text-muted-foreground">Balance After</span>
-              <span className="font-mono">{formatAmount(transaction.balanceAfter, transaction.currency)}</span>
+              <span className="font-mono">{formatAmount(transaction.balanceAfter, transaction.currency ?? 'VND')}</span>
             </div>
 
-            {transaction.reference && (
+            {transaction.description && (
               <div className="flex flex-col gap-1">
                 <span className="text-sm text-muted-foreground">Reference</span>
-                <span className="text-sm">{transaction.reference}</span>
+                <span className="text-sm">{transaction.description}</span>
               </div>
             )}
 

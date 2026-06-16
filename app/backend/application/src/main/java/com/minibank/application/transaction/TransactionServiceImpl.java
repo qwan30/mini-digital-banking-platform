@@ -1,7 +1,10 @@
 package com.minibank.application.transaction;
 
+import com.minibank.application.audit.AuditService;
 import com.minibank.domain.account.Account;
 import com.minibank.domain.account.AccountRepository;
+import com.minibank.domain.audit.AuditAction;
+import com.minibank.domain.audit.AuditResult;
 import com.minibank.domain.shared.error.BusinessRuleException;
 import com.minibank.domain.shared.error.ErrorCode;
 import com.minibank.domain.shared.error.NotFoundException;
@@ -29,10 +32,13 @@ public class TransactionServiceImpl implements TransactionService {
 
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
+    private final AuditService auditService;
 
-    public TransactionServiceImpl(AccountRepository accounts, TransactionRepository transactions) {
+    public TransactionServiceImpl(AccountRepository accounts, TransactionRepository transactions,
+                                  AuditService auditService) {
         this.accounts = accounts;
         this.transactions = transactions;
+        this.auditService = auditService;
     }
 
     @Override
@@ -50,12 +56,14 @@ public class TransactionServiceImpl implements TransactionService {
 
         Account updated = new Account(
             account.id(), account.userId(), account.accountNumber(),
-            balanceAfter, account.currency(), account.status(),
+            balanceAfter, account.currency(), account.accountType(), account.status(),
             account.createdAt(), Instant.now());
         accounts.save(updated);
 
         Transaction tx = Transaction.deposit(account.id(), command.amount(), balanceBefore, balanceAfter);
         Transaction saved = transactions.save(tx);
+        auditService.logMoneyMovement(command.callerId(), account.id(), AuditAction.DEPOSIT,
+            AuditResult.SUCCESS, saved.id().toString(), "Deposit completed");
         log.info("deposit accountId={} amount={} balanceAfter={}", account.id(), command.amount(), balanceAfter);
         return toResponse(saved);
     }
@@ -79,12 +87,14 @@ public class TransactionServiceImpl implements TransactionService {
 
         Account updated = new Account(
             account.id(), account.userId(), account.accountNumber(),
-            balanceAfter, account.currency(), account.status(),
+            balanceAfter, account.currency(), account.accountType(), account.status(),
             account.createdAt(), Instant.now());
         accounts.save(updated);
 
         Transaction tx = Transaction.withdraw(account.id(), command.amount(), balanceBefore, balanceAfter);
         Transaction saved = transactions.save(tx);
+        auditService.logMoneyMovement(command.callerId(), account.id(), AuditAction.WITHDRAW,
+            AuditResult.SUCCESS, saved.id().toString(), "Withdraw completed");
         log.info("withdraw accountId={} amount={} balanceAfter={}", account.id(), command.amount(), balanceAfter);
         return toResponse(saved);
     }

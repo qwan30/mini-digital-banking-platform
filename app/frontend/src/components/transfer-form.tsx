@@ -1,13 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle, AlertCircle, ArrowLeft, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { transferSchema, TransferFormData } from '@/lib/schemas/transfer.schema';
+import type { TransferResponse } from '@/api/transaction.api';
 import { useTransfer } from '@/hooks/useTransfer';
 import { useAccounts } from '@/hooks/useAccounts';
 import { formatAmount, formatDate } from '@/lib/format';
@@ -17,15 +19,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 
 type TransferStep = 'input' | 'review' | 'result';
+type TransferResultState =
+  | { status: 'success'; data: TransferResponse }
+  | { status: 'error'; error: unknown };
 
 export function TransferForm() {
+  const router = useRouter();
   const [step, setStep] = useState<TransferStep>('input');
-  const [resultState, setResultState] = useState<{ status: 'success' | 'error'; data?: any; error?: any } | null>(null);
+  const [resultState, setResultState] = useState<TransferResultState | null>(null);
 
   const { data: accounts, isLoading: isLoadingAccounts } = useAccounts();
   const transferMutation = useTransfer();
@@ -41,8 +47,9 @@ export function TransferForm() {
     mode: 'onChange',
   });
 
-  const selectedFromAccount = accounts?.find(a => a.accountId === form.watch('fromAccountId'));
-  const amountValue = form.watch('amount');
+  const fromAccountId = useWatch({ control: form.control, name: 'fromAccountId' });
+  const amountValue = useWatch({ control: form.control, name: 'amount' });
+  const selectedFromAccount = accounts?.find(a => a.accountId === fromAccountId);
   
   // Real-time balance check
   const amountNum = amountValue ? parseFloat(amountValue.replace(/,/g, '')) : 0;
@@ -63,11 +70,10 @@ export function TransferForm() {
         fromAccountId: data.fromAccountId,
         toAccountId: data.toAccountId,
         amount: parseFloat(data.amount.replace(/,/g, '')),
-        reference: data.reference,
       },
       {
         onSuccess: (res) => {
-          setResultState({ status: 'success', data: res.data.data });
+          setResultState({ status: 'success', data: res.data });
           setStep('result');
         },
         onError: (err) => {
@@ -138,7 +144,7 @@ export function TransferForm() {
             <FormControl>
               <Input placeholder="ACC-XXXXXXXX" className="font-mono" {...field} />
             </FormControl>
-            <FormDescription>Enter recipient's account number</FormDescription>
+            <FormDescription>Enter the recipient account number</FormDescription>
             <FormMessage />
           </FormItem>
         )}
@@ -203,7 +209,7 @@ export function TransferForm() {
           <FormItem>
             <FormLabel>Reference (optional)</FormLabel>
             <FormControl>
-              <Textarea placeholder="What's this for?" maxLength={255} className="resize-none" {...field} />
+              <Textarea placeholder="What is this for?" maxLength={255} className="resize-none" {...field} />
             </FormControl>
             <div className="text-right text-xs text-muted-foreground">
               {(field.value?.length || 0)}/255
@@ -218,7 +224,7 @@ export function TransferForm() {
         size="lg" 
         className="w-full" 
         onClick={onReview}
-        disabled={!form.formState.isValid || isOverBalance}
+        disabled={Boolean(isOverBalance)}
       >
         Review <ArrowRight className="ml-2 h-4 w-4" />
       </Button>
@@ -249,7 +255,7 @@ export function TransferForm() {
 
         <Card>
           <CardHeader className="text-center pb-2">
-            <CardTitle className="text-sm text-muted-foreground font-normal">You're sending</CardTitle>
+            <CardTitle className="text-sm text-muted-foreground font-normal">You are sending</CardTitle>
             <div className="text-4xl font-mono text-primary font-bold mt-2">
               {formatAmount(amountVal.toString(), 'VND')}
             </div>
@@ -341,10 +347,10 @@ export function TransferForm() {
               <div className="flex justify-between border-b pb-2">
                 <span className="text-muted-foreground">Transaction ID</span>
                 <span className="font-mono text-xs cursor-pointer active:opacity-50" onClick={() => {
-                  navigator.clipboard.writeText(tx.transactionId);
+                  navigator.clipboard.writeText(tx.transferId);
                   toast.success('Copied to clipboard');
                 }}>
-                  {tx.transactionId.substring(0, 12)}... 📋
+                  {tx.transferId.substring(0, 12)}... 📋
                 </span>
               </div>
               <div className="flex justify-between border-b pb-2">
@@ -378,7 +384,7 @@ export function TransferForm() {
             <Button 
               type="button" 
               className="w-full"
-              onClick={() => window.location.href = '/dashboard'}
+              onClick={() => router.push('/dashboard')}
             >
               Back to Home
             </Button>
@@ -406,7 +412,7 @@ export function TransferForm() {
         <h2 className="text-2xl font-bold">Transfer Failed</h2>
 
         <Alert variant="destructive" className="text-left">
-          <AlertTitle>Operation couldn't be completed</AlertTitle>
+          <AlertTitle>Operation could not be completed</AlertTitle>
           <AlertDescription>
             {getUserMessage(parsedError.code)}
             {parsedError.details && parsedError.details.length > 0 && (
@@ -430,7 +436,7 @@ export function TransferForm() {
             type="button" 
             variant="ghost" 
             className="w-full"
-            onClick={() => window.location.href = '/dashboard'}
+            onClick={() => router.push('/dashboard')}
           >
             Back to Home
           </Button>

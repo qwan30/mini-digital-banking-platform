@@ -1,20 +1,26 @@
 import { apiClient } from './client';
+import { ApiResponse } from '@/types/api.types';
 
-export interface AuthResponse {
-  token: string;
-  user: {
-    userId: string;
-    email: string;
-    fullName: string;
-  };
+export interface TokenResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresIn: number;
+  refreshToken: string;
 }
 
-export const loginApi = async (email: string, password: string): Promise<AuthResponse> => {
-  const { data } = await apiClient.post<AuthResponse>('/auth/login', { email, password });
-  return data;
+export interface UserResponse {
+  userId: string;
+  email: string;
+  fullName: string;
+  createdAt?: string;
+}
+
+export const loginApi = async (email: string, password: string): Promise<TokenResponse> => {
+  const { data } = await apiClient.post<ApiResponse<TokenResponse>>('/auth/login', { email, password });
+  return data.data;
 };
 
-export const registerApi = async (fullName: string, email: string, password: string): Promise<AuthResponse> => {
-  const { data } = await apiClient.post<AuthResponse>('/auth/register', { fullName, email, password });
-  return data;
+export const registerApi = async (fullName: string, email: string, password: string): Promise<UserResponse> => {
+  const { data } = await apiClient.post<ApiResponse<UserResponse>>('/auth/register', { fullName, email, password });
+  return data.data;
 };

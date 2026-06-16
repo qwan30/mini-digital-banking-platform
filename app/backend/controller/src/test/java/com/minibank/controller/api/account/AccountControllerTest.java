@@ -4,6 +4,7 @@ import com.minibank.application.account.AccountResponse;
 import com.minibank.application.account.AccountService;
 import com.minibank.controller.shared.exception.GlobalExceptionHandler;
 import com.minibank.domain.account.AccountStatus;
+import com.minibank.domain.account.AccountType;
 import com.minibank.domain.account.CurrencyCode;
 import com.minibank.domain.shared.error.BusinessRuleException;
 import com.minibank.domain.shared.error.ErrorCode;
@@ -57,7 +58,7 @@ class AccountControllerTest {
         UUID accountId = UUID.randomUUID();
         Mockito.when(accountService.createAccount(any()))
             .thenReturn(new AccountResponse(accountId, userId, "ACC-A1B2C3D4E5F6",
-                BigDecimal.ZERO, CurrencyCode.VND, AccountStatus.ACTIVE, Instant.now()));
+                BigDecimal.ZERO, CurrencyCode.VND, AccountType.CHECKING, AccountStatus.ACTIVE, Instant.now()));
 
         mvc.perform(post("/api/v1/accounts")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -76,7 +77,7 @@ class AccountControllerTest {
         UUID userId = UUID.randomUUID();
         Mockito.when(accountService.createAccount(any()))
             .thenReturn(new AccountResponse(UUID.randomUUID(), userId, "ACC-XYZ",
-                BigDecimal.ZERO, CurrencyCode.VND, AccountStatus.ACTIVE, Instant.now()));
+                BigDecimal.ZERO, CurrencyCode.VND, AccountType.CHECKING, AccountStatus.ACTIVE, Instant.now()));
 
         mvc.perform(post("/api/v1/accounts")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -93,9 +94,9 @@ class AccountControllerTest {
         Mockito.when(accountService.listAccounts(userId))
             .thenReturn(List.of(
                 new AccountResponse(UUID.randomUUID(), userId, "ACC-001",
-                    BigDecimal.ZERO, CurrencyCode.VND, AccountStatus.ACTIVE, Instant.now()),
+                    BigDecimal.ZERO, CurrencyCode.VND, AccountType.CHECKING, AccountStatus.ACTIVE, Instant.now()),
                 new AccountResponse(UUID.randomUUID(), userId, "ACC-002",
-                    new BigDecimal("100.0000"), CurrencyCode.USD, AccountStatus.ACTIVE, Instant.now())));
+                    new BigDecimal("100.0000"), CurrencyCode.VND, AccountType.SAVINGS, AccountStatus.ACTIVE, Instant.now())));
 
         mvc.perform(get("/api/v1/accounts")
                 .with(request -> { request.setUserPrincipal(auth(userId)); return request; }))
@@ -113,7 +114,7 @@ class AccountControllerTest {
         UUID accountId = UUID.randomUUID();
         Mockito.when(accountService.getAccount(eq(accountId), eq(userId)))
             .thenReturn(new AccountResponse(accountId, userId, "ACC-OWN",
-                BigDecimal.ZERO, CurrencyCode.VND, AccountStatus.ACTIVE, Instant.now()));
+                BigDecimal.ZERO, CurrencyCode.VND, AccountType.CHECKING, AccountStatus.ACTIVE, Instant.now()));
 
         mvc.perform(get("/api/v1/accounts/{id}", accountId)
                 .with(request -> { request.setUserPrincipal(auth(userId)); return request; }))
@@ -145,6 +146,56 @@ class AccountControllerTest {
                 .with(request -> { request.setUserPrincipal(auth(callerId)); return request; }))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
+    }
+
+    // ── Wave 2.1 — Account Type in API ──
+
+    @Test
+    void createWithExplicitSavingsReturnsAccountType() throws Exception {
+        UUID userId = UUID.randomUUID();
+        UUID accountId = UUID.randomUUID();
+        Mockito.when(accountService.createAccount(any()))
+            .thenReturn(new AccountResponse(accountId, userId, "ACC-SAV001",
+                BigDecimal.ZERO, CurrencyCode.VND, AccountType.SAVINGS, AccountStatus.ACTIVE, Instant.now()));
+
+        mvc.perform(post("/api/v1/accounts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currency\":\"VND\",\"accountType\":\"SAVINGS\"}")
+                .with(request -> { request.setUserPrincipal(auth(userId)); return request; }))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.accountType").value("SAVINGS"));
+    }
+
+    @Test
+    void createWithNoAccountTypeDefaultsToChecking() throws Exception {
+        UUID userId = UUID.randomUUID();
+        Mockito.when(accountService.createAccount(any()))
+            .thenReturn(new AccountResponse(UUID.randomUUID(), userId, "ACC-DEF001",
+                BigDecimal.ZERO, CurrencyCode.VND, AccountType.CHECKING, AccountStatus.ACTIVE, Instant.now()));
+
+        mvc.perform(post("/api/v1/accounts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currency\":\"VND\"}")
+                .with(request -> { request.setUserPrincipal(auth(userId)); return request; }))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.accountType").value("CHECKING"));
+    }
+
+    @Test
+    void listIncludesAccountTypeInResponse() throws Exception {
+        UUID userId = UUID.randomUUID();
+        Mockito.when(accountService.listAccounts(userId))
+            .thenReturn(List.of(
+                new AccountResponse(UUID.randomUUID(), userId, "ACC-CHK",
+                    BigDecimal.ZERO, CurrencyCode.VND, AccountType.CHECKING, AccountStatus.ACTIVE, Instant.now()),
+                new AccountResponse(UUID.randomUUID(), userId, "ACC-SAV",
+                    BigDecimal.ZERO, CurrencyCode.VND, AccountType.SAVINGS, AccountStatus.ACTIVE, Instant.now())));
+
+        mvc.perform(get("/api/v1/accounts")
+                .with(request -> { request.setUserPrincipal(auth(userId)); return request; }))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data[0].accountType").value("CHECKING"))
+            .andExpect(jsonPath("$.data[1].accountType").value("SAVINGS"));
     }
 
     private static UsernamePasswordAuthenticationToken auth(UUID userId) {

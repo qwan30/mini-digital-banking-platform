@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -24,12 +24,12 @@ export default function WithdrawPage({ params }: { params: Promise<{ accountId: 
   const withdrawMutation = useWithdraw(accountId);
 
   const form = useForm<WithdrawFormData>({
-    resolver: zodResolver(withdrawSchema(account?.balance || 0)),
+    resolver: zodResolver(withdrawSchema(String(account?.balance || 0))),
     defaultValues: { amount: '' },
     mode: 'onChange',
   });
 
-  const amountStr = form.watch('amount');
+  const amountStr = useWatch({ control: form.control, name: 'amount' });
   const numericAmount = parseFloat(amountStr?.replace(/,/g, '') || '0');
   const accountBalance = account?.balance || 0;
   const remaining = accountBalance - numericAmount;
@@ -45,7 +45,7 @@ export default function WithdrawPage({ params }: { params: Promise<{ accountId: 
         const parsed = parseApiError(error);
         if (parsed.code === 'VALIDATION_ERROR' && parsed.details?.length) {
           parsed.details.forEach(detail => {
-            form.setError(detail.field as any, { message: detail.message });
+            form.setError(detail.field as keyof WithdrawFormData, { message: detail.message });
           });
         }
       }

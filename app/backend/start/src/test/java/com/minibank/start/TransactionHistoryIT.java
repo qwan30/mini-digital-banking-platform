@@ -37,6 +37,7 @@ class TransactionHistoryIT extends AbstractIntegrationIT {
     void setUp() {
         userId = UUID.randomUUID();
         accountId = UUID.randomUUID();
+        createUser(userId);
         accountRepository.save(Account.create(accountId, userId,
             "ACC-HIST-" + accountId.toString().substring(0, 8), CurrencyCode.VND));
     }
@@ -102,6 +103,7 @@ class TransactionHistoryIT extends AbstractIntegrationIT {
     void historyShowsTransferDebitAndCreditEntries() {
         UUID receiverUserId = UUID.randomUUID();
         UUID receiverAccountId = UUID.randomUUID();
+        createUser(receiverUserId);
         accountRepository.save(Account.create(receiverAccountId, receiverUserId,
             "ACC-HIST-R-" + receiverAccountId.toString().substring(0, 4), CurrencyCode.VND));
 

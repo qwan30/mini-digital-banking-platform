@@ -48,6 +48,13 @@ public class AccountRepositoryAdapter implements AccountRepository {
     }
 
     @Override
+    public List<Account> findAll() {
+        return jpa.findAll().stream()
+            .map(AccountEntity::toDomain)
+            .toList();
+    }
+
+    @Override
     public boolean existsByAccountNumber(String accountNumber) {
         return jpa.existsByAccountNumber(accountNumber);
     }

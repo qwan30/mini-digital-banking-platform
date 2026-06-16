@@ -1,7 +1,10 @@
 package com.minibank.application.transfer;
 
+import com.minibank.application.audit.AuditService;
 import com.minibank.domain.account.Account;
 import com.minibank.domain.account.AccountRepository;
+import com.minibank.domain.audit.AuditAction;
+import com.minibank.domain.audit.AuditResult;
 import com.minibank.domain.idempotency.IdempotencyLog;
 import com.minibank.domain.shared.event.EventPublisher;
 import com.minibank.domain.idempotency.IdempotencyLogRepository;
@@ -35,15 +38,18 @@ public class TransferServiceImpl implements TransferService {
     private final TransactionRepository transactions;
     private final IdempotencyLogRepository idempotencyLogs;
     private final EventPublisher eventPublisher;
+    private final AuditService auditService;
 
     public TransferServiceImpl(AccountRepository accounts,
                                TransactionRepository transactions,
                                IdempotencyLogRepository idempotencyLogs,
-                               EventPublisher eventPublisher) {
+                               EventPublisher eventPublisher,
+                               AuditService auditService) {
         this.accounts = accounts;
         this.transactions = transactions;
         this.idempotencyLogs = idempotencyLogs;
         this.eventPublisher = eventPublisher;
+        this.auditService = auditService;
     }
 
     @Override
@@ -113,9 +119,9 @@ public class TransferServiceImpl implements TransferService {
         // 8. Update account balances
         Instant now = Instant.now();
         accounts.save(new Account(sender.id(), sender.userId(), sender.accountNumber(),
-            senderBalanceAfter, sender.currency(), sender.status(), sender.createdAt(), now));
+            senderBalanceAfter, sender.currency(), sender.accountType(), sender.status(), sender.createdAt(), now));
         accounts.save(new Account(receiver.id(), receiver.userId(), receiver.accountNumber(),
-            receiverBalanceAfter, receiver.currency(), receiver.status(), receiver.createdAt(), now));
+            receiverBalanceAfter, receiver.currency(), receiver.accountType(), receiver.status(), receiver.createdAt(), now));
 
         // 9. Create linked ledger rows
         UUID correlationGroupId = UUID.randomUUID();
@@ -144,6 +150,8 @@ public class TransferServiceImpl implements TransferService {
 
         log.info("transfer from={} to={} amount={} correlationGroupId={}",
             sender.id(), receiver.id(), command.amount(), correlationGroupId);
+        auditService.logMoneyMovement(command.callerId(), sender.id(), AuditAction.TRANSFER,
+            AuditResult.SUCCESS, correlationGroupId.toString(), "Transfer completed");
 
         // 11. Publish domain event for downstream consumers (notifications, analytics)
         try {

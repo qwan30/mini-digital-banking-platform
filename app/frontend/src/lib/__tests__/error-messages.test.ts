@@ -3,8 +3,12 @@ import { parseApiError, getUserMessage, ERROR_MESSAGES } from '../error-messages
 
 // Mock axios
 vi.mock('axios', () => ({
-  default: { isAxiosError: (e: any) => e?.isAxiosError === true },
-  isAxiosError: (e: any) => e?.isAxiosError === true,
+  default: {
+    isAxiosError: (error: unknown) =>
+      typeof error === 'object' && error !== null && 'isAxiosError' in error && error.isAxiosError === true,
+  },
+  isAxiosError: (error: unknown) =>
+    typeof error === 'object' && error !== null && 'isAxiosError' in error && error.isAxiosError === true,
 }));
 
 describe('parseApiError', () => {

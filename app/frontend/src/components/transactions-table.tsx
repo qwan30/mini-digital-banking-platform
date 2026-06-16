@@ -26,7 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { formatAmount, formatDate } from '@/lib/format'
 import { TransactionDetail } from './transaction-detail'
@@ -70,9 +69,9 @@ const columns: ColumnDef<Transaction>[] = [
     }
   },
   {
-    accessorKey: 'reference',
+    accessorKey: 'description',
     header: 'Reference',
-    cell: ({ row }) => <span className="text-sm truncate max-w-[150px] inline-block">{row.original.reference || '-'}</span>
+    cell: ({ row }) => <span className="text-sm truncate max-w-[150px] inline-block">{row.original.description || '-'}</span>
   },
   {
     accessorKey: 'amount',
@@ -81,7 +80,7 @@ const columns: ColumnDef<Transaction>[] = [
       const tx = row.original
       return (
         <span className={`font-mono font-medium ${getAmountColor(tx.type)}`}>
-          {getAmountSign(tx.type)}{formatAmount(tx.amount, tx.currency)}
+          {getAmountSign(tx.type)}{formatAmount(tx.amount, tx.currency ?? 'VND')}
         </span>
       )
     }
@@ -91,7 +90,7 @@ const columns: ColumnDef<Transaction>[] = [
     header: 'Balance',
     cell: ({ row }) => {
       const tx = row.original
-      return <span className="font-mono text-muted-foreground">{formatAmount(tx.balanceAfter, tx.currency)}</span>
+      return <span className="font-mono text-muted-foreground">{formatAmount(tx.balanceAfter, tx.currency ?? 'VND')}</span>
     }
   },
   {
@@ -103,35 +102,32 @@ const columns: ColumnDef<Transaction>[] = [
 
 export function TransactionsTable({ accountId }: TransactionsTableProps) {
   const [sorting, setSorting] = useState<SortingState>([])
-  const [typeFilter, setTypeFilter] = useState<string>('ALL')
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 20 })
+  const [typeFilter, setTypeFilter] = useState<TransactionType | 'ALL'>('ALL')
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null)
 
   const { data, isLoading, isError } = useTransactionHistory(accountId, {
-    page: pagination.pageIndex,
-    size: pagination.pageSize,
     type: typeFilter === 'ALL' ? undefined : typeFilter,
   })
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: data?.data ?? [],
     columns,
     state: {
       sorting,
-      pagination,
     },
     onSortingChange: setSorting,
-    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    manualPagination: true,
-    pageCount: data?.pagination.totalPages ?? -1,
   })
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <Select value={typeFilter} onValueChange={(val) => { setTypeFilter(val); setPagination({ pageIndex: 0, pageSize: 20 }) }}>
+        <Select
+          value={typeFilter}
+          onValueChange={(value) => setTypeFilter((value ?? 'ALL') as TransactionType | 'ALL')}
+        >
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="All types" />
           </SelectTrigger>
@@ -204,30 +200,9 @@ export function TransactionsTable({ accountId }: TransactionsTableProps) {
 
       <div className="flex items-center justify-between px-2">
         <div className="text-sm text-muted-foreground">
-          {data?.pagination.totalElements 
-            ? `Total ${data.pagination.totalElements} transactions` 
+          {data?.data.length
+            ? `Total ${data.data.length} transactions`
             : 'No transactions'}
-        </div>
-        <div className="flex items-center space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            Previous
-          </Button>
-          <div className="text-sm font-medium">
-            Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() === -1 ? 1 : table.getPageCount()}
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            Next
-          </Button>
         </div>
       </div>
 

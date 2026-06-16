@@ -1,7 +1,7 @@
 package com.minibank.application.user;
 
 /**
- * Authentication use cases — registration today, login next.
+ * Authentication use cases for registration, login, refresh, and logout.
  */
 public interface AuthService {
 
@@ -22,4 +22,19 @@ public interface AuthService {
      * @throws com.minibank.domain.shared.error.BusinessRuleException if credentials are invalid
      */
     TokenResponse login(LoginRequest command);
+
+    /**
+     * Refresh access and refresh tokens using a valid refresh token.
+     *
+     * @param request refresh payload containing the refresh token
+     * @return new bearer token response
+     */
+    TokenResponse refresh(RefreshRequest request);
+
+    /**
+     * Revoke the provided refresh token and invalidate the session.
+     *
+     * @param request logout payload containing the refresh token to revoke
+     */
+    void logout(LogoutRequest request);
 }

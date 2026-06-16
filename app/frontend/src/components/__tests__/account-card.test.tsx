@@ -6,15 +6,21 @@ import type { AccountResponse } from '@/api/account.api';
 
 // Mock dependencies
 vi.mock('framer-motion', () => ({
-  motion: { span: ({ children, ...props }: any) => <span {...props}>{children}</span> },
+  motion: {
+    span: ({ children, ...props }: React.HTMLAttributes<HTMLSpanElement>) => (
+      <span {...props}>{children}</span>
+    ),
+  },
   useMotionValue: (v: number) => ({ get: () => v }),
-  useTransform: (_: any, fn: (v: number) => any) => fn(0),
+  useTransform: (_value: unknown, fn: (v: number) => React.ReactNode) => fn(0),
   animate: vi.fn(() => ({ stop: vi.fn() })),
-  AnimatePresence: ({ children }: any) => <>{children}</>,
+  AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
 vi.mock('next/link', () => ({
-  default: ({ children, href, ...props }: any) => <a href={href} {...props}>{children}</a>,
+  default: ({ children, href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href} {...props}>{children}</a>
+  ),
 }));
 
 const mockAccount: AccountResponse = {
@@ -39,9 +45,9 @@ describe('AccountCard', () => {
     expect(screen.getByText('ACTIVE')).toBeDefined();
   });
 
-  it('should render account type', () => {
+  it('should render account type as a badge', () => {
     render(<AccountCard account={mockAccount} />);
-    expect(screen.getByText('CHECKING')).toBeDefined();
+    expect(screen.getByTestId('account-type-badge')).toHaveTextContent('CHECKING');
   });
 
   it('should render action buttons for active account', () => {

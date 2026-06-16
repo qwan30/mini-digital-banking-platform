@@ -6,7 +6,7 @@ CREATE TABLE accounts (
     user_id         UUID            NOT NULL,
     account_number  VARCHAR(20)     NOT NULL,
     balance         DECIMAL(19, 4)  NOT NULL DEFAULT 0,
-    currency        CHAR(3)         NOT NULL DEFAULT 'VND',
+    currency        VARCHAR(3)      NOT NULL DEFAULT 'VND',
     status          VARCHAR(20)     NOT NULL DEFAULT 'ACTIVE',
     created_at      TIMESTAMPTZ     NOT NULL DEFAULT now(),
     updated_at      TIMESTAMPTZ     NOT NULL DEFAULT now(),

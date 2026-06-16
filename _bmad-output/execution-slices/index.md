@@ -1,0 +1,25 @@
+# Mini Digital Banking Platform - Micro Execution Backlog
+
+## Table of Contents
+
+- [Mini Digital Banking Platform - Micro Execution Backlog](#table-of-contents)
+  - [Slice 01 - Documentation Control And Reading Path](./slice-01-documentation-control-and-reading-path.md)
+  - [Slice 02 - Business Domain And Account Lifecycle](./slice-02-business-domain-and-account-lifecycle.md)
+  - [Slice 03 - Ledger And Money Invariants](./slice-03-ledger-and-money-invariants.md)
+  - [Slice 04 - Auth, Refresh Session, And Security Baseline](./slice-04-auth-refresh-session-and-security-baseline.md)
+  - [Slice 05 - Account API And Ownership Rules](./slice-05-account-api-and-ownership-rules.md)
+  - [Slice 06 - Deposit And Withdraw Flow](./slice-06-deposit-and-withdraw-flow.md)
+  - [Slice 07 - Transfer And Idempotency](./slice-07-transfer-and-idempotency.md)
+  - [Slice 08 - Transaction History API And Ledger UI](./slice-08-transaction-history-api-and-ledger-ui.md)
+  - [Slice 09 - Admin And Back-Office Framework](./slice-09-admin-and-back-office-framework.md)
+  - [Slice 10 - Audit Log Table And Events](./slice-10-audit-log-table-and-events.md)
+  - [Slice 11 - OpenAPI, Swagger, And Postman Contract](./slice-11-openapi-swagger-and-postman-contract.md)
+  - [Slice 12 - API/UI Contract Matrix And Frontend Types](./slice-12-apiui-contract-matrix-and-frontend-types.md)
+  - [Slice 13 - UI Screen Specs, Wireframes, And Behavior](./slice-13-ui-screen-specs-wireframes-and-behavior.md)
+  - [Slice 14 - Accessibility And Responsive Quality](./slice-14-accessibility-and-responsive-quality.md)
+  - [Slice 15 - Real Backend And Database E2E](./slice-15-real-backend-and-database-e2e.md)
+  - [Slice 16 - Docker Compose Smoke Demo](./slice-16-docker-compose-smoke-demo.md)
+  - [Slice 17 - CI Gates And Release Evidence](./slice-17-ci-gates-and-release-evidence.md)
+  - [Slice 18 - Operations And Handover](./slice-18-operations-and-handover.md)
+  - [Slice 19 - Microservices Entry Gate](./slice-19-microservices-entry-gate.md)
+  - [Slice 20 - Kafka, VPS, And AWS Roadmap](./slice-20-kafka-vps-and-aws-roadmap.md)

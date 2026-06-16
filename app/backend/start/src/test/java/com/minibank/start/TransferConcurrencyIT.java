@@ -39,6 +39,8 @@ class TransferConcurrencyIT extends AbstractIntegrationIT {
         UUID accountAId = UUID.randomUUID();
         UUID accountBId = UUID.randomUUID();
 
+        createUser(userA);
+        createUser(userB);
         accountRepository.save(Account.create(accountAId, userA, "ACC-DL-A", CurrencyCode.VND));
         accountRepository.save(Account.create(accountBId, userB, "ACC-DL-B", CurrencyCode.VND));
 

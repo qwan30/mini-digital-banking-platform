@@ -12,8 +12,8 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Verifies all V1..V4 Flyway migrations apply cleanly against PostgreSQL 15
- * and produce the four expected tables.
+ * Verifies all Flyway migrations apply cleanly against PostgreSQL 15
+ * and produce the expected tables.
  */
 class MigrationSmokeIT extends AbstractPostgresIT {
 
@@ -36,7 +36,7 @@ class MigrationSmokeIT extends AbstractPostgresIT {
         }
 
         assertThat(tables)
-            .as("all 4 schema tables present after V1..V4")
-            .contains("users", "accounts", "transactions", "idempotency_log");
+            .as("schema tables present after all migrations")
+            .contains("users", "accounts", "transactions", "idempotency_log", "refresh_tokens", "audit_log");
     }
 }

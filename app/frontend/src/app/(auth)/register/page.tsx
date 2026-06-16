@@ -3,13 +3,12 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Loader2, Eye, EyeOff } from "lucide-react"
 import { motion } from "motion/react"
 
-import { useAuthStore } from "@/store/auth.store"
 import { registerApi } from "@/api/auth.api"
 import { parseApiError, getUserMessage } from "@/lib/error-messages"
 import { Button } from "@/components/ui/button"
@@ -76,7 +75,6 @@ function PasswordStrength({ password }: { password: string }) {
 
 export default function RegisterPage() {
   const router = useRouter()
-  const login = useAuthStore((state) => state.login)
   const [showPassword, setShowPassword] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
 
@@ -92,14 +90,13 @@ export default function RegisterPage() {
   })
 
   const { isValid, isSubmitting } = form.formState
-  const watchPassword = form.watch("password")
+  const watchPassword = useWatch({ control: form.control, name: "password" })
 
   async function onSubmit(data: RegisterFormValues) {
     try {
       setApiError(null)
-      const res = await registerApi(data.fullName, data.email, data.password)
-      login(res.token, res.user)
-      router.push("/dashboard")
+      await registerApi(data.fullName, data.email, data.password)
+      router.push("/login?registered=1")
     } catch (error) {
       const parsed = parseApiError(error)
       setApiError(getUserMessage(parsed.code))
@@ -163,29 +160,30 @@ export default function RegisterPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <div className="relative">
+                  <div className="relative">
+                    <FormControl>
                       <Input
                         type={showPassword ? "text" : "password"}
                         placeholder="Create a strong password"
+                        className="pr-12"
                         {...field}
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                        <span className="sr-only">Toggle password visibility</span>
-                      </Button>
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Toggle password visibility"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
                   <PasswordStrength password={watchPassword} />
                   <FormMessage />
                 </FormItem>

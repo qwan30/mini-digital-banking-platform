@@ -1,16 +1,17 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
-import { transactionApi } from '@/api/transaction.api'
+import { transactionApi, TransactionHistoryParams } from '@/api/transaction.api'
 
 export const transactionKeys = {
   all: () => ['transactions'] as const,
-  history: (accountId: string, params?: { page?: number; size?: number; type?: string }) => 
-    ['transactions', 'history', accountId, params] as const,
+  histories: (accountId: string) => ['transactions', 'history', accountId] as const,
+  history: (accountId: string, params?: TransactionHistoryParams) =>
+    [...transactionKeys.histories(accountId), params ?? {}] as const,
   byId: (id: string) => ['transactions', 'detail', id] as const,
 }
 
 export function useTransactionHistory(
   accountId: string,
-  params: { page?: number; size?: number; type?: string }
+  params: TransactionHistoryParams = {}
 ) {
   return useQuery({
     queryKey: transactionKeys.history(accountId, params),

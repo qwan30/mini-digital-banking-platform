@@ -1,6 +1,12 @@
 package com.minibank.start;
 
+import com.minibank.infrastructure.account.AccountJpaRepository;
+import com.minibank.infrastructure.audit.AuditLogJpaRepository;
+import com.minibank.infrastructure.idempotency.IdempotencyLogJpaRepository;
+import com.minibank.infrastructure.transaction.TransactionJpaRepository;
+import com.minibank.infrastructure.user.RefreshTokenJpaRepository;
 import com.minibank.infrastructure.user.UserJpaRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -18,6 +24,24 @@ class ContextLoadsTest {
 
     @MockBean
     UserJpaRepository userJpaRepository;
+
+    @MockBean
+    AccountJpaRepository accountJpaRepository;
+
+    @MockBean
+    TransactionJpaRepository transactionJpaRepository;
+
+    @MockBean
+    IdempotencyLogJpaRepository idempotencyLogJpaRepository;
+
+    @MockBean
+    RefreshTokenJpaRepository refreshTokenJpaRepository;
+
+    @MockBean
+    AuditLogJpaRepository auditLogJpaRepository;
+
+    @MockBean
+    EntityManager entityManager;
 
     @Test
     void contextLoads() {

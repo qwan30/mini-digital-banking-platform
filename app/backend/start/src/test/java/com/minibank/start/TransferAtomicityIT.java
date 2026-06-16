@@ -38,6 +38,8 @@ class TransferAtomicityIT extends AbstractIntegrationIT {
         UUID senderAccountId = UUID.randomUUID();
         UUID receiverAccountId = UUID.randomUUID();
 
+        createUser(senderUserId);
+        createUser(receiverUserId);
         accountRepository.save(Account.create(senderAccountId, senderUserId, "ACC-ATOM-S", CurrencyCode.VND));
         accountRepository.save(Account.create(receiverAccountId, receiverUserId, "ACC-ATOM-R", CurrencyCode.VND));
 
@@ -77,6 +79,7 @@ class TransferAtomicityIT extends AbstractIntegrationIT {
         UUID userId = UUID.randomUUID();
         UUID accountId = UUID.randomUUID();
 
+        createUser(userId);
         accountRepository.save(Account.create(accountId, userId, "ACC-SELF-T", CurrencyCode.VND));
         transactionService.deposit(new DepositCommand(accountId, userId, new BigDecimal("500.0000")));
 

@@ -35,6 +35,7 @@ class TransactionConcurrencyIT extends AbstractIntegrationIT {
         // Setup: create user and account with 1000 balance
         UUID userId = UUID.randomUUID();
         UUID accountId = UUID.randomUUID();
+        createUser(userId);
         Account account = Account.create(accountId, userId, "ACC-CONC-001", CurrencyCode.VND);
         accountRepository.save(account);
 

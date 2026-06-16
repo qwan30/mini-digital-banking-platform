@@ -36,6 +36,8 @@ class TransferIdempotencyIT extends AbstractIntegrationIT {
         UUID senderAccountId = UUID.randomUUID();
         UUID receiverAccountId = UUID.randomUUID();
 
+        createUser(senderUserId);
+        createUser(receiverUserId);
         accountRepository.save(Account.create(senderAccountId, senderUserId, "ACC-IDEMP-S", CurrencyCode.VND));
         accountRepository.save(Account.create(receiverAccountId, receiverUserId, "ACC-IDEMP-R", CurrencyCode.VND));
 

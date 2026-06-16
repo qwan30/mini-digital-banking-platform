@@ -1,0 +1,11 @@
+.git
+.gitignore
+.vscode
+
+app/backend/**/target
+app/frontend/node_modules
+app/frontend/.next
+app/frontend/playwright-report
+app/frontend/test-results
+
+**/*.log

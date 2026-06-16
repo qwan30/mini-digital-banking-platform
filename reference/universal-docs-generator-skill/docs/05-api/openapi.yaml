@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: "{{PROJECT_NAME}} API"
+  version: "{{VERSION}}"
+  description: "OpenAPI specification for {{PROJECT_NAME}}."
+servers:
+  - url: http://localhost:3000/api
+    description: Local
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object

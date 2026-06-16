@@ -7,8 +7,8 @@ import { motion } from "motion/react"
 import { 
   LayoutDashboard, 
   ArrowRightLeft, 
-  History, 
-  Settings, 
+  WalletCards,
+  UserRound,
   LogOut,
   Bell,
   Menu,
@@ -22,9 +22,9 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Transfer", href: "/dashboard/transfer", icon: ArrowRightLeft },
-  { name: "Transactions", href: "/dashboard/transactions", icon: History },
-  { name: "Settings", href: "/dashboard/settings", icon: Settings },
+  { name: "Accounts", href: "/accounts", icon: WalletCards },
+  { name: "Transfer", href: "/transfer", icon: ArrowRightLeft },
+  { name: "Profile", href: "/profile", icon: UserRound },
 ]
 
 export default function DashboardLayout({
@@ -60,10 +60,15 @@ export default function DashboardLayout({
           <span className="font-display font-bold text-lg tracking-tight">MiniBank</span>
         </div>
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" className="text-muted-foreground rounded-full">
+          <Button variant="ghost" size="icon" aria-label="Notifications" className="text-muted-foreground rounded-full">
             <Bell className="h-5 w-5" />
           </Button>
-          <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(true)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open navigation menu"
+            onClick={() => setMobileMenuOpen(true)}
+          >
             <Menu className="h-6 w-6" />
           </Button>
         </div>
@@ -79,7 +84,12 @@ export default function DashboardLayout({
               </div>
               <span className="font-display font-bold text-lg tracking-tight">MiniBank</span>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Close navigation menu"
+              onClick={() => setMobileMenuOpen(false)}
+            >
               <X className="h-6 w-6" />
             </Button>
           </div>
@@ -96,7 +106,7 @@ export default function DashboardLayout({
             </div>
           </div>
 
-          <nav className="flex-1 p-4 space-y-2">
+          <nav aria-label="Mobile primary" className="flex-1 p-4 space-y-2">
             {navigation.map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
               return (
@@ -156,7 +166,7 @@ export default function DashboardLayout({
             </div>
           </div>
 
-          <nav className="flex-1 px-4 space-y-1">
+          <nav aria-label="Primary" className="flex-1 px-4 space-y-1">
             {navigation.map((item) => {
               const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`))
               return (
@@ -200,7 +210,7 @@ export default function DashboardLayout({
         <main className="flex-1">
           {/* Desktop Topbar */}
           <header className="hidden lg:flex h-16 items-center justify-end px-8 border-b bg-background/50 backdrop-blur-sm sticky top-0 z-40">
-            <Button variant="ghost" size="icon" className="text-muted-foreground rounded-full">
+            <Button variant="ghost" size="icon" aria-label="Notifications" className="text-muted-foreground rounded-full">
               <Bell className="h-5 w-5" />
             </Button>
           </header>

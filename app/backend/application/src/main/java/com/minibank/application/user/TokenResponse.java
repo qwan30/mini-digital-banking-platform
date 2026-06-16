@@ -6,6 +6,7 @@ package com.minibank.application.user;
  * @param accessToken signed JWT access token
  * @param tokenType token type, always {@code Bearer}
  * @param expiresIn token lifetime in seconds
+ * @param refreshToken opaque refresh token for session rotation
  */
-public record TokenResponse(String accessToken, String tokenType, long expiresIn) {
+public record TokenResponse(String accessToken, String tokenType, long expiresIn, String refreshToken) {
 }

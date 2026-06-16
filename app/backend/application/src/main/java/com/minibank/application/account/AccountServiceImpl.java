@@ -39,7 +39,8 @@ public class AccountServiceImpl implements AccountService {
             UUID.randomUUID(),
             command.userId(),
             accountNumber,
-            command.effectiveCurrency());
+            command.effectiveCurrency(),
+            command.effectiveAccountType());
         Account saved = accounts.save(account);
         log.info("account created accountId={} userId={}", saved.id(), saved.userId());
         return toResponse(saved);
@@ -79,6 +80,6 @@ public class AccountServiceImpl implements AccountService {
 
     private AccountResponse toResponse(Account a) {
         return new AccountResponse(a.id(), a.userId(), a.accountNumber(),
-            a.balance(), a.currency(), a.status(), a.createdAt());
+            a.balance(), a.currency(), a.accountType(), a.status(), a.createdAt());
     }
 }

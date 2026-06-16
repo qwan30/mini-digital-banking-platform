@@ -23,7 +23,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -32,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * <p>Verifies:</p>
  * <ul>
- *   <li>{@code /auth/register}, {@code /auth/login}, and {@code /actuator/health} are public</li>
+ *   <li>{@code /auth/register}, {@code /auth/login}, refresh/logout, and {@code /actuator/health} are public</li>
  *   <li>Protected endpoints return {@code 401 UNAUTHORIZED} envelope without token</li>
  *   <li>Malformed and expired tokens return {@code 401 UNAUTHORIZED} envelope</li>
  *   <li>Valid tokens populate the {@code SecurityContext} with the correct principal</li>
@@ -60,10 +62,14 @@ class SecurityConfigTest {
     @Autowired JwtProvider jwtProvider;
 
     @Test
-    void authRegisterLoginAndHealthArePublic() throws Exception {
+    void authRegisterLoginRefreshLogoutAndHealthArePublic() throws Exception {
         mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk());
         mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
+        mvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk());
+        mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk());
         mvc.perform(get("/actuator/health"))
             .andExpect(status().isOk());
@@ -103,6 +109,37 @@ class SecurityConfigTest {
             .andExpect(jsonPath("$.principal").value(userId.toString()));
     }
 
+    @Test
+    void adminEndpointWithCustomerTokenReturns403() throws Exception {
+        String token = jwtProvider.issueToken(UUID.randomUUID(), "USER");
+
+        mvc.perform(get("/api/v1/admin/probe")
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminEndpointWithAdminTokenReturns200() throws Exception {
+        UUID adminId = UUID.randomUUID();
+        String token = jwtProvider.issueToken(adminId, "ADMIN");
+
+        mvc.perform(get("/api/v1/admin/probe")
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.principal").value(adminId.toString()));
+    }
+
+    @Test
+    void corsPreflightFromFrontendOriginIsAllowed() throws Exception {
+        mvc.perform(options("/api/v1/auth/register")
+                .header("Origin", "http://127.0.0.1:13000")
+                .header("Access-Control-Request-Method", "POST")
+                .header("Access-Control-Request-Headers", "content-type,x-correlation-id"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Access-Control-Allow-Origin", "http://127.0.0.1:13000"))
+            .andExpect(header().string("Access-Control-Allow-Methods", org.hamcrest.Matchers.containsString("POST")));
+    }
+
     private static String expiredToken() {
         Instant now = Instant.now();
         return Jwts.builder()
@@ -127,6 +164,16 @@ class SecurityConfigTest {
             return Map.of("status", "public");
         }
 
+        @PostMapping("/api/v1/auth/refresh")
+        Map<String, String> refresh() {
+            return Map.of("status", "public");
+        }
+
+        @PostMapping("/api/v1/auth/logout")
+        Map<String, String> logout() {
+            return Map.of("status", "public");
+        }
+
         @GetMapping("/actuator/health")
         Map<String, String> health() {
             return Map.of("status", "UP");
@@ -134,6 +181,11 @@ class SecurityConfigTest {
 
         @GetMapping("/api/v1/protected/probe")
         Map<String, String> protectedProbe(Authentication authentication) {
+            return Map.of("principal", authentication.getName());
+        }
+
+        @GetMapping("/api/v1/admin/probe")
+        Map<String, String> adminProbe(Authentication authentication) {
             return Map.of("principal", authentication.getName());
         }
     }

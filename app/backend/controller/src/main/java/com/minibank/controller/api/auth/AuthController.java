@@ -2,6 +2,8 @@ package com.minibank.controller.api.auth;
 
 import com.minibank.application.user.AuthService;
 import com.minibank.application.user.LoginRequest;
+import com.minibank.application.user.LogoutRequest;
+import com.minibank.application.user.RefreshRequest;
 import com.minibank.application.user.RegisterUserRequest;
 import com.minibank.application.user.TokenResponse;
 import com.minibank.application.user.UserResponse;
@@ -55,5 +57,29 @@ public class AuthController {
     public ResponseEntity<ApiResponse<TokenResponse>> login(@Valid @RequestBody LoginRequest req) {
         TokenResponse token = authService.login(req);
         return ResponseEntity.ok(ApiResponses.ok(token));
+    }
+
+    /**
+     * Rotate a valid refresh token and return a fresh access/refresh token pair.
+     *
+     * @param req validated refresh-token payload
+     * @return HTTP 200 response containing the new token pair
+     */
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<TokenResponse>> refresh(@Valid @RequestBody RefreshRequest req) {
+        TokenResponse token = authService.refresh(req);
+        return ResponseEntity.ok(ApiResponses.ok(token));
+    }
+
+    /**
+     * Revoke a valid refresh token.
+     *
+     * @param req validated logout payload
+     * @return HTTP 204 when the refresh token was revoked
+     */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody LogoutRequest req) {
+        authService.logout(req);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -22,7 +22,7 @@ export default function NotFound() {
             Page not found
           </h1>
           <p className="text-muted-foreground max-w-sm mx-auto">
-            The page you're looking for doesn't exist or has been moved. Let's get you back on track.
+            The page you are looking for does not exist or has been moved. Let us get you back on track.
           </p>
         </motion.div>
 

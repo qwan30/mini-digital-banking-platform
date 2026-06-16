@@ -1,0 +1,20 @@
+# Deposit Activity
+
+```mermaid
+flowchart TD
+    Start(["Start"]) --> ValidateJwt{"JWT valid?"}
+    ValidateJwt -->|No| Unauthorized["Return unauthorized"]
+    ValidateJwt -->|Yes| LoadAccount["Load account FOR UPDATE"]
+    LoadAccount --> Exists{"Account exists?"}
+    Exists -->|No| NotFound["Return not found"]
+    Exists -->|Yes| Owns{"Caller owns account?"}
+    Owns -->|No| Forbidden["Return forbidden"]
+    Owns -->|Yes| Active{"Account active?"}
+    Active -->|No| NotActive["Return account not active"]
+    Active -->|Yes| Positive{"Amount positive?"}
+    Positive -->|No| ValidationError["Return validation error"]
+    Positive -->|Yes| IncreaseBalance["Increase balance"]
+    IncreaseBalance --> InsertLedger["Insert DEPOSIT ledger row"]
+    InsertLedger --> ReturnTx["Return transaction response"]
+    ReturnTx --> End(["End"])
+```

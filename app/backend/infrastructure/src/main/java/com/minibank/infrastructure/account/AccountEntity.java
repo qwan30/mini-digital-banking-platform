@@ -2,6 +2,7 @@ package com.minibank.infrastructure.account;
 
 import com.minibank.domain.account.Account;
 import com.minibank.domain.account.AccountStatus;
+import com.minibank.domain.account.AccountType;
 import com.minibank.domain.account.CurrencyCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,6 +40,10 @@ public class AccountEntity {
     private String currency;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "account_type", nullable = false, length = 20)
+    private AccountType accountType;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private AccountStatus status;
 
@@ -53,12 +58,14 @@ public class AccountEntity {
     }
 
     public AccountEntity(UUID id, UUID userId, String accountNumber, BigDecimal balance,
-                         String currency, AccountStatus status, Instant createdAt, Instant updatedAt) {
+                         String currency, AccountType accountType, AccountStatus status,
+                         Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.userId = userId;
         this.accountNumber = accountNumber;
         this.balance = balance;
         this.currency = currency;
+        this.accountType = accountType;
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -66,12 +73,12 @@ public class AccountEntity {
 
     public static AccountEntity fromDomain(Account a) {
         return new AccountEntity(a.id(), a.userId(), a.accountNumber(), a.balance(),
-            a.currency().name(), a.status(), a.createdAt(), a.updatedAt());
+            a.currency().name(), a.accountType(), a.status(), a.createdAt(), a.updatedAt());
     }
 
     public Account toDomain() {
         return new Account(id, userId, accountNumber, balance,
-            CurrencyCode.valueOf(currency), status, createdAt, updatedAt);
+            CurrencyCode.valueOf(currency), accountType, status, createdAt, updatedAt);
     }
 
     public UUID getId() { return id; }
@@ -79,6 +86,7 @@ public class AccountEntity {
     public String getAccountNumber() { return accountNumber; }
     public BigDecimal getBalance() { return balance; }
     public String getCurrency() { return currency; }
+    public AccountType getAccountType() { return accountType; }
     public AccountStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

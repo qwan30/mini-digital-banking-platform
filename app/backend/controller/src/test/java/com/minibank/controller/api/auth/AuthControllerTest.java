@@ -85,7 +85,7 @@ class AuthControllerTest {
     @Test
     void loginReturns200WithBearerToken() throws Exception {
         Mockito.when(authService.login(ArgumentMatchers.any()))
-            .thenReturn(new TokenResponse("jwt-token", "Bearer", 3600));
+            .thenReturn(new TokenResponse("jwt-token", "Bearer", 3600, "refresh-token"));
 
         mvc.perform(post("/api/v1/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -95,7 +95,8 @@ class AuthControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.accessToken").value("jwt-token"))
             .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
-            .andExpect(jsonPath("$.data.expiresIn").value(3600));
+            .andExpect(jsonPath("$.data.expiresIn").value(3600))
+            .andExpect(jsonPath("$.data.refreshToken").value("refresh-token"));
     }
 
     @Test
@@ -121,5 +122,62 @@ class AuthControllerTest {
                     """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void refreshReturns200WithRotatedTokens() throws Exception {
+        Mockito.when(authService.refresh(ArgumentMatchers.any()))
+            .thenReturn(new TokenResponse("new-jwt-token", "Bearer", 3600, "new-refresh-token"));
+
+        mvc.perform(post("/api/v1/auth/refresh")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"refreshToken":"old-refresh-token"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.accessToken").value("new-jwt-token"))
+            .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
+            .andExpect(jsonPath("$.data.expiresIn").value(3600))
+            .andExpect(jsonPath("$.data.refreshToken").value("new-refresh-token"));
+    }
+
+    @Test
+    void refreshReturns401ForInvalidRefreshToken() throws Exception {
+        Mockito.when(authService.refresh(ArgumentMatchers.any()))
+            .thenThrow(new BusinessRuleException(ErrorCode.UNAUTHORIZED, "Invalid refresh token"));
+
+        mvc.perform(post("/api/v1/auth/refresh")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"refreshToken":"bad-refresh-token"}
+                    """))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error.code").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    void logoutReturns204ForValidRefreshToken() throws Exception {
+        mvc.perform(post("/api/v1/auth/logout")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"refreshToken":"logout-refresh-token"}
+                    """))
+            .andExpect(status().isNoContent());
+
+        Mockito.verify(authService).logout(ArgumentMatchers.any());
+    }
+
+    @Test
+    void logoutReturns401ForInvalidRefreshToken() throws Exception {
+        Mockito.doThrow(new BusinessRuleException(ErrorCode.UNAUTHORIZED, "Invalid refresh token"))
+            .when(authService).logout(ArgumentMatchers.any());
+
+        mvc.perform(post("/api/v1/auth/logout")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"refreshToken":"bad-refresh-token"}
+                    """))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error.code").value("UNAUTHORIZED"));
     }
 }

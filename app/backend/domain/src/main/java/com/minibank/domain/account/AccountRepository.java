@@ -21,6 +21,9 @@ public interface AccountRepository {
     /** Find all accounts owned by the given user. */
     List<Account> findByUserId(UUID userId);
 
+    /** Find all accounts for admin/back-office review. */
+    List<Account> findAll();
+
     /** Check if an account number is already in use. */
     boolean existsByAccountNumber(String accountNumber);
 }

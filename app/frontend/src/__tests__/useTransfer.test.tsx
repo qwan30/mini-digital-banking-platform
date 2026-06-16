@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { MockedFunction } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { useTransfer } from '../hooks/useTransfer';
+import { accountKeys } from '../hooks/useAccounts';
+import { transactionKeys } from '../hooks/useTransactions';
 import { transactionApi } from '../api/transaction.api';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
@@ -29,9 +32,10 @@ const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
+  function Wrapper({ children }: { children: React.ReactNode }) {
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  }
+  return { Wrapper, queryClient };
 };
 
 describe('useTransfer', () => {
@@ -44,15 +48,28 @@ describe('useTransfer', () => {
   });
 
   it('should call transactionApi.transfer and invalidate queries on success', async () => {
-    (transactionApi.transfer as any).mockResolvedValueOnce({});
+    const transferMock = transactionApi.transfer as MockedFunction<typeof transactionApi.transfer>;
+    transferMock.mockResolvedValueOnce({
+      data: {
+        transferId: 'transfer-1',
+        fromAccountId: 'acc1',
+        toAccountId: 'acc2',
+        amount: 100,
+        senderBalanceAfter: 900,
+        receiverBalanceAfter: 100,
+        createdAt: '2026-05-23T00:00:00Z',
+      },
+      meta: { requestId: 'req-1', timestamp: '2026-05-23T00:00:00Z' },
+    });
     
-    const { result } = renderHook(() => useTransfer(), { wrapper: createWrapper() });
+    const { Wrapper, queryClient } = createWrapper();
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+    const { result } = renderHook(() => useTransfer(), { wrapper: Wrapper });
     
     const request = {
       fromAccountId: 'acc1',
       toAccountId: 'acc2',
       amount: '100',
-      reference: 'test',
     };
 
     await result.current.mutateAsync(request);
@@ -62,6 +79,11 @@ describe('useTransfer', () => {
     });
 
     expect(transactionApi.transfer).toHaveBeenCalledWith(request, mockUUID);
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountKeys.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountKeys.detail('acc1') });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountKeys.detail('acc2') });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: transactionKeys.histories('acc1') });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: transactionKeys.histories('acc2') });
     // Note: The crypto.randomUUID should be called again on success
     expect(crypto.randomUUID).toHaveBeenCalled();
   });
@@ -75,9 +97,11 @@ describe('useTransfer', () => {
         },
       },
     };
-    (transactionApi.transfer as any).mockRejectedValueOnce(errorResponse);
+    const transferMock = transactionApi.transfer as MockedFunction<typeof transactionApi.transfer>;
+    transferMock.mockRejectedValueOnce(errorResponse);
     
-    const { result } = renderHook(() => useTransfer(), { wrapper: createWrapper() });
+    const { Wrapper } = createWrapper();
+    const { result } = renderHook(() => useTransfer(), { wrapper: Wrapper });
     
     const request = {
       fromAccountId: 'acc1',

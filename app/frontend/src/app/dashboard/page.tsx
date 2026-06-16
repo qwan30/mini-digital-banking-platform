@@ -11,6 +11,12 @@ import { Button } from "@/components/ui/button"
 import { AnimatedBalance } from "@/components/ui/animated-balance"
 import { Skeleton } from "@/components/ui/skeleton"
 
+const accountTypeLabels = {
+  CHECKING: "Checking Account",
+  SAVINGS: "Savings Account",
+  CURRENT: "Current Account",
+}
+
 export default function DashboardPage() {
   const { user } = useAuthStore()
   const { data: accounts, isLoading, isError } = useAccounts()
@@ -52,7 +58,7 @@ export default function DashboardPage() {
           
           <div className="flex gap-3 mt-8">
             <Button variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-none rounded-full" asChild>
-              <Link href="/dashboard/transfer">
+              <Link href="/transfer">
                 <ArrowRightLeft className="mr-2 h-4 w-4" />
                 Transfer
               </Link>
@@ -91,7 +97,7 @@ export default function DashboardPage() {
                         <Wallet className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="font-medium">{account.accountType === 'CHECKING' ? 'Checking Account' : 'Savings Account'}</p>
+                        <p className="font-medium">{accountTypeLabels[account.accountType]}</p>
                         <p className="text-xs text-muted-foreground font-mono">{account.accountNumber.replace(/(\d{4})/g, '$1 ').trim()}</p>
                       </div>
                     </div>

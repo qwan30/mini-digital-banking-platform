@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useCreateAccount } from '@/hooks/useAccounts'
+import { AccountType } from '@/api/account.api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -14,13 +15,13 @@ import { Label } from '@/components/ui/label'
 export default function CreateAccountPage() {
   const router = useRouter()
   const { mutate: createAccount, isPending } = useCreateAccount()
-  const [type, setType] = useState<'CHECKING' | 'SAVINGS'>('CHECKING')
-  const [currency, setCurrency] = useState('VND')
+  const [type, setType] = useState<AccountType>('CHECKING')
+  const [currency, setCurrency] = useState<'VND'>('VND')
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     createAccount(
-      { type, currency },
+      { accountType: type, currency },
       {
         onSuccess: () => {
           toast.success('Account created successfully')
@@ -53,26 +54,26 @@ export default function CreateAccountPage() {
           <CardContent className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="type">Account Type</Label>
-              <Select value={type} onValueChange={(v) => setType(v as 'CHECKING' | 'SAVINGS')}>
+              <Select value={type} onValueChange={(v) => setType(v as AccountType)}>
                 <SelectTrigger id="type">
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="CHECKING">Checking Account</SelectItem>
                   <SelectItem value="SAVINGS">Savings Account</SelectItem>
+                  <SelectItem value="CURRENT">Current Account</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="currency">Currency</Label>
-              <Select value={currency} onValueChange={setCurrency}>
+              <Select value={currency} onValueChange={(v) => setCurrency(v as 'VND')}>
                 <SelectTrigger id="currency">
                   <SelectValue placeholder="Select currency" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="VND">VND - Vietnamese Dong</SelectItem>
-                  <SelectItem value="USD">USD - US Dollar</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-sm text-muted-foreground">Only VND is currently supported for new accounts.</p>

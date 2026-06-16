@@ -3,6 +3,7 @@ package com.minibank.application.account;
 import com.minibank.domain.account.Account;
 import com.minibank.domain.account.AccountRepository;
 import com.minibank.domain.account.AccountStatus;
+import com.minibank.domain.account.AccountType;
 import com.minibank.domain.account.CurrencyCode;
 import com.minibank.domain.shared.error.BusinessRuleException;
 import com.minibank.domain.shared.error.NotFoundException;
@@ -42,23 +43,21 @@ class AccountServiceImplTest {
     }
 
     @Test
-    void createAccountWithExplicitUsd() {
+    void createAccount_withNonVndCurrency_rejectsWithBusinessRule() {
         when(accounts.existsByAccountNumber(any())).thenReturn(false);
         when(accounts.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         UUID userId = UUID.randomUUID();
-        AccountResponse result = service.createAccount(
-            new CreateAccountCommand(userId, CurrencyCode.USD));
-
-        assertThat(result.currency()).isEqualTo(CurrencyCode.USD);
-        assertThat(result.userId()).isEqualTo(userId);
+        assertThatThrownBy(() -> service.createAccount(
+            new CreateAccountCommand(userId, CurrencyCode.USD, AccountType.CHECKING)))
+            .isInstanceOf(BusinessRuleException.class);
     }
 
     @Test
     void listAccountsReturnsOnlyOwnedAccounts() {
         UUID userId = UUID.randomUUID();
         Account a1 = Account.create(UUID.randomUUID(), userId, "ACC-A", CurrencyCode.VND);
-        Account a2 = Account.create(UUID.randomUUID(), userId, "ACC-B", CurrencyCode.USD);
+        Account a2 = Account.create(UUID.randomUUID(), userId, "ACC-B", CurrencyCode.VND);
         when(accounts.findByUserId(userId)).thenReturn(List.of(a1, a2));
 
         List<AccountResponse> result = service.listAccounts(userId);
@@ -98,5 +97,43 @@ class AccountServiceImplTest {
 
         assertThatThrownBy(() -> service.getAccount(accountId, UUID.randomUUID()))
             .isInstanceOf(NotFoundException.class);
+    }
+
+    // ── Wave 1.1 RED — AccountType tests ──
+
+    @Test
+    void createAccount_passesAccountTypeToCommand() {
+        when(accounts.existsByAccountNumber(any())).thenReturn(false);
+        when(accounts.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        UUID userId = UUID.randomUUID();
+        AccountResponse result = service.createAccount(
+            new CreateAccountCommand(userId, CurrencyCode.VND, AccountType.SAVINGS));
+
+        assertThat(result.accountType()).isEqualTo(AccountType.SAVINGS);
+    }
+
+    @Test
+    void createAccount_responseSurfacesAccountType() {
+        when(accounts.existsByAccountNumber(any())).thenReturn(false);
+        when(accounts.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        UUID userId = UUID.randomUUID();
+        AccountResponse result = service.createAccount(
+            new CreateAccountCommand(userId, CurrencyCode.VND, AccountType.CHECKING));
+
+        assertThat(result.accountType()).isNotNull();
+        assertThat(result.accountType()).isEqualTo(AccountType.CHECKING);
+    }
+
+    @Test
+    void createAccount_defaultsToCheckingWhenNoType() {
+        when(accounts.existsByAccountNumber(any())).thenReturn(false);
+        when(accounts.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        UUID userId = UUID.randomUUID();
+        AccountResponse result = service.createAccount(new CreateAccountCommand(userId));
+
+        assertThat(result.accountType()).isEqualTo(AccountType.CHECKING);
     }
 }

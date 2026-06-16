@@ -14,7 +14,7 @@ interface AccountCardProps {
 }
 
 export function AccountCard({ account }: AccountCardProps) {
-  const isSuspended = account.status === 'SUSPENDED'
+  const isSuspended = account.status === 'FROZEN'
 
   return (
     <Card className="border-l-4 border-l-primary hover:shadow-md transition-shadow">
@@ -33,7 +33,9 @@ export function AccountCard({ account }: AccountCardProps) {
         <div className="text-2xl font-mono font-bold mt-2">
           <AnimatedBalance amount={account.balance} currency={account.currency} />
         </div>
-        <p className="text-xs text-muted-foreground mt-1">{account.accountType}</p>
+        <Badge data-testid="account-type-badge" variant="outline" className="mt-2">
+          {account.accountType}
+        </Badge>
       </CardContent>
       <CardFooter className="flex justify-between gap-2 pt-4">
         <Button 

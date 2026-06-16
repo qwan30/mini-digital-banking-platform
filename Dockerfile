@@ -2,12 +2,10 @@
 # Mini Digital Banking Platform — Multi-stage build
 # ────────────────────────────────────────────────
 # Stage 1: Build
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
 WORKDIR /build
 
-# Copy Maven wrapper and POM files first for dependency caching
-COPY app/backend/.mvn/ .mvn/
-COPY app/backend/mvnw .
+# Copy POM files first for dependency caching
 COPY app/backend/pom.xml .
 COPY app/backend/domain/pom.xml domain/pom.xml
 COPY app/backend/application/pom.xml application/pom.xml
@@ -16,13 +14,13 @@ COPY app/backend/controller/pom.xml controller/pom.xml
 COPY app/backend/start/pom.xml start/pom.xml
 
 # Download dependencies (layer cached unless POMs change)
-RUN chmod +x mvnw && ./mvnw dependency:go-offline -B -q
+RUN mvn dependency:go-offline -B -q
 
 # Copy source code
 COPY app/backend/ .
 
 # Build the fat JAR skipping tests (tests run in CI, not in image build)
-RUN ./mvnw package -DskipTests -q -pl start -am
+RUN mvn package -DskipTests -q -pl start -am
 
 # ────────────────────────────────────────────────
 # Stage 2: Runtime

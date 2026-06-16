@@ -4,6 +4,7 @@ import com.minibank.domain.user.User;
 import com.minibank.domain.user.UserRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -36,6 +37,13 @@ public class UserRepositoryAdapter implements UserRepository {
     @Override
     public Optional<User> findByEmail(String email) {
         return jpa.findByEmail(email).map(UserEntity::toDomain);
+    }
+
+    @Override
+    public List<User> findAll() {
+        return jpa.findAll().stream()
+            .map(UserEntity::toDomain)
+            .toList();
     }
 
     @Override
