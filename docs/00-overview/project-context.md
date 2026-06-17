@@ -11,7 +11,7 @@
 
 ## Summary
 
-Mini Digital Banking Platform is a compact banking system for demonstrating transaction correctness, banking business flow, API contract discipline, modular backend architecture, and frontend integration. The target Phase 1 system is a robust modular monolith before any microservice split. The backend covers user registration/login, account management, deposits, withdrawals, immutable transaction history, and idempotent transfers. The frontend covers login/register, account pages, transfer, deposit, withdraw, profile, dashboard, and admin/back-office framework screens.
+Mini Digital Banking Platform is a compact banking system for demonstrating transaction correctness, banking business flow, API contract discipline, modular backend architecture, and frontend integration. The target Phase 1 system is a robust modular monolith before any microservice split. The backend covers user registration/login, refresh/logout session lifecycle, account management, deposits, withdrawals, immutable transaction history, idempotent transfers, admin account status controls, and audit writes. The frontend covers login/register, account pages, transfer, deposit, withdraw, profile, and dashboard customer workflows. Admin/back-office frontend screens remain planned.
 
 Docs are intentionally fuller than current code in some areas. They describe the target implementation and handover path from business rules through deployment evidence. Code should be updated to conform to the agreed docs, and any divergence should be recorded in the decision log or known issues.
 
@@ -31,9 +31,9 @@ Docs are intentionally fuller than current code in some areas. They describe the
 | Concern | Evidence |
 |---|---|
 | Backend modules | `domain`, `application`, `infrastructure`, `controller`, `start` Maven modules |
-| Database migrations | `V1__create_users.sql` through `V4__create_idempotency_log.sql` |
-| REST controllers | Auth, user, account, transaction, and transfer controllers under `app/backend/controller` |
-| Frontend screens | Next.js routes under `app/frontend/src/app` |
+| Database migrations | `V1__create_users.sql` through `V7__create_audit_log.sql` |
+| REST controllers | Auth, user, account, transaction, transfer, and admin controllers under `app/backend/controller` |
+| Frontend screens | Next.js customer routes under `app/frontend/src/app`; no admin route group is present in current source |
 | CI | `.github/workflows/ci.yml`, `.github/workflows/frontend-ci.yml`, `.github/workflows/docker.yml` |
 | Docker | Root `docker-compose.yml` starts PostgreSQL, backend, and frontend |
 

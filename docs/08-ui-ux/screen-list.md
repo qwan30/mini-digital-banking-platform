@@ -13,9 +13,13 @@
 | SCR-009 | `src/app/(protected)/withdraw/[accountId]/page.tsx` | Withdraw form | F-008 |
 | SCR-010 | `src/app/(protected)/transfer/page.tsx` | Transfer form | F-009 |
 | SCR-011 | `src/app/(protected)/profile/page.tsx` | Profile view | F-003 |
-| SCR-012 | `src/app/(admin)/dashboard/page.tsx` | Admin/back-office dashboard target | F-015 |
-| SCR-013 | `src/app/(admin)/accounts/page.tsx` | Admin account review and status action target | F-015 |
-| SCR-014 | `src/app/(admin)/audit-log/page.tsx` | Audit log review target | F-016 |
+| SCR-012 | Planned: `src/app/(admin)/dashboard/page.tsx` is not present in current source | Admin/back-office dashboard target | F-015 |
+| SCR-013 | Planned: `src/app/(admin)/accounts/page.tsx` is not present in current source | Admin account review and status action target | F-015 |
+| SCR-014 | Planned: `src/app/(admin)/audit-log/page.tsx` is not present in current source | Audit log review target | F-016 |
+
+## Current Source Inventory
+
+The 2026-06-16 source refresh found 11 `page.tsx` files under `app/frontend/src/app` and no `app/frontend/src/app/(admin)` route group. Admin rows remain contract targets until implemented.
 
 ## UI Contract Rules
 

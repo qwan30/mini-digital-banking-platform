@@ -6,6 +6,7 @@
 | Backend | Spring Boot 3.3.x, Java 17 compile target |
 | Frontend | Next.js 16, React 19, TypeScript |
 | Database | PostgreSQL 15 with Flyway |
+| Last updated | 2026-06-16 |
 
 ## Overview
 
@@ -18,6 +19,17 @@ start -> all modules
 ```
 
 The architecture keeps domain logic independent from Spring/JPA, while application services orchestrate use cases through domain repository ports. Infrastructure owns JPA entities, repositories, migrations, and event adapters. Controller owns REST endpoints, security filters, API response envelopes, and exception translation.
+
+## Source-Derived Architecture Metrics
+
+| Metric | Current value | Source |
+| --- | ---: | --- |
+| Backend Maven modules | 5 | `app/backend/pom.xml` |
+| Controller Java files | 20 | `app/backend/controller/src/main/java` |
+| Method-level controller mappings | 15 | controller mapping scan |
+| Flyway migrations | 7 | `app/backend/infrastructure/src/main/resources/db/migration` |
+| Frontend page files | 11 | `app/frontend/src/app` |
+| GitNexus graph | 7,319 nodes / 11,674 edges / 225 flows | [../reference/gitnexus-codebase-scan.md](../reference/gitnexus-codebase-scan.md) |
 
 ## Quality Attribute Decisions
 
@@ -50,3 +62,4 @@ flowchart LR
 - [security-architecture.md](security-architecture.md)
 - [../05-api/api-contract.md](../05-api/api-contract.md)
 - [../06-database/db-schema.md](../06-database/db-schema.md)
+- [../reference/gitnexus-codebase-scan.md](../reference/gitnexus-codebase-scan.md)

@@ -5,7 +5,8 @@
 | Project | Mini Digital Banking Platform |
 | Base URL | `http://localhost:8080/api/v1` |
 | Auth | Bearer JWT except public auth endpoints |
-| Status | Phase 4 aligned for implemented backend/frontend contract |
+| Status | Aligned for implemented backend/customer frontend contract; admin frontend and audit read API remain planned |
+| Last updated | 2026-06-16 |
 
 ## Headers
 
@@ -32,10 +33,10 @@
 | API-010 | POST | `/transactions/transfer` | JWT + idempotency | Transfer request body | `201 ApiResponse<TransferResponse>` |
 | API-011 | POST | `/auth/refresh` | Public refresh token | `{ "refreshToken": "..." }` | `200 ApiResponse<TokenResponse>` |
 | API-012 | POST | `/auth/logout` | Public refresh token | `{ "refreshToken": "..." }` | `204 No Content` |
-| API-013 | GET | `/admin/users` | Admin JWT | filters TBD | `200 ApiResponse<List<AdminUserResponse>>` |
-| API-014 | GET | `/admin/accounts` | Admin JWT | filters TBD | `200 ApiResponse<List<AdminAccountResponse>>` |
-| API-015 | PATCH | `/admin/accounts/{id}/status` | Admin JWT | `{ "status": "ACTIVE|FROZEN|CLOSED", "reason": "..." }` | `200 ApiResponse<AdminAccountStatusResponse>` |
-| API-016 | GET | `/admin/audit-log` | Admin JWT | filters TBD | `200 ApiResponse<List<AuditLogResponse>>` |
+| API-013 | GET | `/admin/users` | Admin JWT | Optional future query filters; current backend supports list response | `200 ApiResponse<List<AdminUserResponse>>` |
+| API-014 | GET | `/admin/accounts` | Admin JWT | Optional future query filters; current backend supports list response | `200 ApiResponse<List<AdminAccountResponse>>` |
+| API-015 | PATCH | `/admin/accounts/{accountId}/status` | Admin JWT | `{ "status": "ACTIVE|FROZEN|CLOSED", "reason": "..." }` | `200 ApiResponse<AdminAccountStatusResponse>` |
+| API-016 | GET | `/admin/audit-log` | Admin JWT | Planned filter shape to be defined with endpoint implementation | `200 ApiResponse<List<AuditLogResponse>>` |
 
 ## Current Implementation Status
 
@@ -49,6 +50,7 @@
 | Auth response shape | Implemented and frontend-aligned | Backend login and refresh return `ApiResponse<TokenResponse>` with `accessToken`, `tokenType`, `expiresIn`, and `refreshToken`; frontend auth client unwraps `data` and stores the access/refresh token pair. |
 | Transfer idempotency | Implemented | Header is required by `TransferController`; service replays stored response for duplicate keys. Same-key different-payload behavior follows the current replay evidence until a later contract deliberately changes it. |
 | Static OpenAPI/Postman | Updated | `openapi.yaml` and the Postman collection cover refresh/logout, admin account management, transfer idempotency, account type, and shared envelopes. |
+| Frontend client coverage | Customer-flow aligned | Frontend account/transaction clients cover implemented customer banking flows. Backend refresh/logout/admin endpoints exist, but current frontend auth client exports login/register and admin routes are not present. |
 
 ## Transfer Request
 
@@ -79,7 +81,7 @@
 - Swagger/OpenAPI must be complete enough for frontend integration and reviewer execution in Phase 1.
 - Transaction history is an immutable ledger view.
 - Mocked UI tests may exist, but real-stack API behavior must be documented separately.
-- Admin/back-office API is part of the Phase 1 target spec, even if implementation is split into later stories.
+- Admin/back-office backend API is part of the Phase 1 target spec. Frontend admin routes and audit-log read API remain planned work.
 - Refresh token/session lifecycle uses rotating DB-backed opaque refresh tokens.
 
 ## Cross-References

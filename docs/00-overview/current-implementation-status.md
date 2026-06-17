@@ -4,6 +4,7 @@
 |---|---|
 | Project | Mini Digital Banking Platform |
 | Scan date | 2026-05-25 |
+| Source/docs refresh | 2026-06-16 |
 | Scan source | Live repository code, config, tests, and generated reports |
 | Scope | `app/backend`, `app/frontend`, `.github/workflows/ci.yml`, `docker-compose.yml`, `docs/` |
 
@@ -12,6 +13,7 @@
 | Area | Current State | Evidence |
 |---|---|---|
 | Documentation control | Structured docs, master roadmap, decision log, shard output, and micro execution slices exist. | `docs/`, `_bmad-output/shards/`, `_bmad-output/execution-slices/`; relative link check passes. |
+| Source-derived reference evidence | GitNexus and source metrics are recorded in a dedicated reference lane without replacing the roadmap/status/test-matrix hierarchy. | `docs/reference/`, `npx.cmd gitnexus status`, `mcp__gitnexus.list_repos`, source inventory commands run on 2026-06-16. |
 | Diagram coverage | Mermaid diagrams exist for use cases, domain classes, ERD, state machines, sequences, activities, user flow, and architecture flow. | [diagram-index.md](diagram-index.md) |
 | Backend modular monolith shape | Backend is split into `domain`, `application`, `infrastructure`, `controller`, and `start` Maven modules. | `app/backend/pom.xml` module list. |
 | Auth basics | Register/login endpoints exist; passwords are BCrypt hashed; JWT access tokens are issued. Login now returns a real refresh token. | `AuthController`, `AuthServiceImpl`, `SecurityConfig`, auth tests. |
@@ -41,6 +43,7 @@
 | Backend currency hardening | Domain/application account creation enforces VND-only, but the database schema has no currency check constraint. | Decide whether to add a schema check or keep domain/API enforcement as Phase 1 scope. |
 | Admin/back-office UI and audit access | Backend admin user/account/status endpoints and audit writes exist; frontend admin screens and dedicated audit-log read endpoint remain incomplete. | Implement frontend admin alignment and admin audit-log endpoint after API contract is expanded. |
 | GitHub CI run evidence | CI workflow is implemented with blocking gates, but no hosted GitHub Actions run was observed from this workspace. | Check the next PR/push run and archive the result if required for release evidence. |
+| Frontend refresh/logout client coverage | Backend refresh/logout endpoints exist; current frontend auth API client exports login/register. | Add frontend refresh/logout client coverage if session renewal/logout UI behavior becomes a release requirement. |
 
 ## Verification Commands
 
@@ -61,6 +64,7 @@
 | `docker compose -p minibankphase6 up --build -d` from repo root | Passed on 2026-05-25 with `POSTGRES_PORT=15432`, `BACKEND_PORT=18080`, `FRONTEND_PORT=13000`, and `NEXT_PUBLIC_API_BASE_URL=http://localhost:18080/api/v1`; all services healthy. |
 | `docker run --rm --network minibankphase6_default ... sh /scripts/smoke-test.sh` from repo root | Passed on 2026-05-25: backend health, frontend HTML, auth, account creation, deposit, withdraw, transfer, and history. |
 | `git diff --check` from repo root | Passed on 2026-05-25; only line-ending warnings were reported. |
+| `npx.cmd gitnexus status` from repo root | Passed on 2026-06-16: repository `mini-digital-banking-platform` is up to date at `d855dc4`. |
 
 ## BMAD Slice Status
 

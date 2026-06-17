@@ -4,6 +4,7 @@
 |---|---|
 | Project | Mini Digital Banking Platform |
 | Status | In Review |
+| Last updated | 2026-06-16 |
 
 ## Test Objectives
 
@@ -22,11 +23,11 @@
 
 | Level | Location | Command |
 |---|---|---|
-| Backend unit/controller | `app/backend` | `mvn test -pl domain,application,controller` |
-| Backend integration | `app/backend/start/src/test` | `mvn verify` |
-| Frontend unit | `app/frontend` | `npm run test` |
-| Frontend lint/type/build | `app/frontend` | `npm run lint`, `npx tsc --noEmit`, `npm run build` |
-| Frontend E2E | `app/frontend/e2e` | `npm run test:e2e` |
+| Backend unit/controller | `app/backend` | `mvn test -pl domain,application,controller -q` |
+| Backend integration/full verify | `app/backend` | `mvn verify -q` |
+| Frontend unit | `app/frontend` | `npm.cmd test -- --run` |
+| Frontend lint/type/build | `app/frontend` | `npm.cmd run lint`, `npx.cmd tsc --noEmit`, `npm.cmd run build` |
+| Frontend E2E | `app/frontend/e2e` | `npm.cmd run test:e2e` |
 | Docker Compose smoke | repository root | `docker compose up --build`, then health and business-flow checks |
 | Accessibility/responsive | `app/frontend` | Playwright/manual checklist against key routes |
 
@@ -37,7 +38,17 @@ All Must Have test cases in [test-cases.md](test-cases.md) should pass or have a
 ## Evidence Rules
 
 - Test results should be updated after each meaningful execution, not only at final release.
+- Preserve dated pass evidence. Only move a pass date forward after rerunning that command in the current workspace.
 - Mocked frontend tests must be labeled separately from real-stack E2E.
 - Release E2E must use real backend and database.
 - CI integration tests should fail the build once stable. Temporary non-blocking behavior must be listed in known issues with a removal plan.
 - Docker Compose smoke evidence must cover container health, API health, and at least one full business flow.
+- Hosted GitHub Actions status must be checked on GitHub before claiming a remote green run.
+
+## Current Evidence Pointers
+
+| Evidence | Location |
+| --- | --- |
+| Latest full local pass evidence | [../00-overview/current-implementation-status.md](../00-overview/current-implementation-status.md) |
+| Behavior-to-proof matrix | [../TEST_MATRIX.md](../TEST_MATRIX.md) |
+| Source-derived metrics | [../reference/engineering-metrics.md](../reference/engineering-metrics.md) |

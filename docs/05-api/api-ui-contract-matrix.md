@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Project | Mini Digital Banking Platform |
-| Status | Phase 4 backend/frontend contract aligned |
-| Last updated | 2026-05-23 |
+| Status | Implemented customer backend/frontend contract aligned; backend admin framework exists; admin frontend remains planned |
+| Last updated | 2026-06-16 |
 
 ## Contract Rules
 
@@ -12,6 +12,7 @@
 - `Mock OK` means UI/component tests may mock data for fast feedback.
 - `Real API Required` means release evidence must use the actual backend/database.
 - Phase 1 transaction history uses `ApiResponse<List<TransactionResponse>>`; UI must not require server pagination metadata until the backend contract changes.
+- Admin rows describe backend-supported or planned contract targets. They are not evidence that `app/frontend/src/app/(admin)` routes exist.
 
 ## Screen to Endpoint Map
 

@@ -4,6 +4,7 @@
 |---|---|
 | Project | Mini Digital Banking Platform |
 | Status | In Review |
+| Last updated | 2026-06-16 |
 
 ## System Boundary
 
@@ -16,15 +17,15 @@ The system consists of:
 
 ## Functional Requirements Summary
 
-| Module | Requirements |
-|---|---|
-| Auth | FR-001 to FR-003 |
-| Accounts | FR-004 to FR-007 |
-| Money Movement | FR-008 to FR-013 |
-| Frontend | FR-014 to FR-018 |
-| Platform | FR-019 to FR-023, FR-028 to FR-030 |
-| Admin/Back-office | FR-024 to FR-025 |
-| Audit/Security | FR-026 to FR-027 |
+| Module | Requirements | Current implementation stance |
+|---|---|---|
+| Auth | FR-001 to FR-003 | Register/login, JWT access tokens, DB-backed refresh rotation, and logout revocation exist. Current frontend auth client covers login/register. |
+| Accounts | FR-004 to FR-007 | Create/list/detail, ownership checks, account type, and VND-only domain/API behavior exist. |
+| Money Movement | FR-008 to FR-013 | Deposit, withdraw, transaction history, transfer, transfer idempotency, and ledger rows exist. |
+| Frontend | FR-014 to FR-018 | Customer-facing routes exist for auth, dashboard, accounts, deposit, withdraw, transfer, profile, and account history. |
+| Platform | FR-019 to FR-023, FR-028 to FR-030 | Docker Compose, GitHub workflow files, OpenAPI/Postman artifacts, and validation docs exist; hosted CI status is not claimed. |
+| Admin/Back-office | FR-024 to FR-025 | Backend user/account/status APIs exist; frontend admin screens remain planned. |
+| Audit/Security | FR-026 to FR-027 | Audit writes exist for auth/session, money movement, and admin account status actions; admin audit-log read endpoint remains planned. |
 
 ## Non-Functional Requirements Summary
 
@@ -51,3 +52,10 @@ Detailed requirement tables are split across:
 - [use-cases.md](use-cases.md)
 - [use-case-diagram.md](use-case-diagram.md)
 - [user-stories.md](user-stories.md)
+
+## Current Evidence Pointers
+
+- Current status: [../00-overview/current-implementation-status.md](../00-overview/current-implementation-status.md)
+- Test matrix: [../TEST_MATRIX.md](../TEST_MATRIX.md)
+- Source-derived metrics: [../reference/engineering-metrics.md](../reference/engineering-metrics.md)
+- GitNexus scan: [../reference/gitnexus-codebase-scan.md](../reference/gitnexus-codebase-scan.md)

@@ -139,7 +139,7 @@ export default function RootLayout({
 - Routes are scattered: `(public)` vs `(auth)` folder structure not clearly mapped.
 - Admin screens (`SCR-012–014`) are mentioned but not specced.
 
-**Decision**: Create a single **`screen-registry.md`** canonical source.
+**Decision**: Use **`screen-registry.md`** as the canonical route/source inventory.
 
 **Action**: Populate with table:
 
@@ -157,10 +157,12 @@ export default function RootLayout({
 | SCR-009 | `/withdraw` | Private | P0 | `WithdrawPage` | `POST /withdrawals` | @frontend |
 | SCR-010 | `/profile` | Private | P0 | `ProfilePage` | `GET /users/me`, `PATCH /users/me` | @frontend |
 | SCR-011 | `(error)` | All | P1 | `ErrorBoundary`, `404`, `500` | — | @frontend |
-| SCR-012 | `/admin/users` | Private (admin) | P1 | `AdminUsersPage` | `GET /admin/users` | @frontend |
-| SCR-013 | `/admin/accounts` | Private (admin) | P1 | `AdminAccountsPage` | `GET /admin/accounts` | @frontend |
-| SCR-014 | `/admin/transactions` | Private (admin) | P1 | `AdminTransactionsPage` | `GET /admin/transactions` | @frontend |
+| SCR-012 | Planned `/admin` | Private (admin) | P1 | `AdminDashboardPage` | `GET /admin/users`, `GET /admin/accounts` | @frontend |
+| SCR-013 | Planned `/admin/accounts` | Private (admin) | P1 | `AdminAccountsPage` | `GET /admin/accounts`, `PATCH /admin/accounts/{accountId}/status` | @frontend |
+| SCR-014 | Planned `/admin/audit-log` | Private (admin) | P1 | `AdminAuditLogPage` | Planned `GET /admin/audit-log` | @frontend |
 ```
+
+Current source inventory on 2026-06-16 has no `app/frontend/src/app/(admin)` route group. Admin rows are roadmap targets, while backend admin APIs already exist.
 
 **Link in FE-01, FE-03, wireframe-spec.md**: "See screen-registry.md for canonical route and auth mapping."
 
@@ -443,7 +445,7 @@ For each screen, before marking "done":
 6. **Deposit & Withdraw** (1 day) — Simpler than transfer; reuse transfer patterns.
 7. **Profile** (0.5 days) — Update settings, logout.
 8. **Error Boundary & 404** (0.5 days) — Global error handling.
-9. **Admin Screens** (2 days, P1) — User list, account list, transaction list.
+9. **Admin Screens** (2 days, P1) — Dashboard, account status review, and audit-log read UI after the route group and audit read API are implemented.
 
 **Total: ~13 days**, assuming 1 dev, starting after Foundation Sprint.
 
@@ -498,11 +500,11 @@ src/
 │   ├── (error)/
 │   │   ├── error.tsx                ← Error Boundary
 │   │   └── not-found.tsx            ← 404
-│   └── admin/
+│   └── (admin)/                     ← planned, not present in current source
 │       ├── layout.tsx               ← admin guard
-│       ├── users/page.tsx           ← SCR-012
+│       ├── dashboard/page.tsx       ← SCR-012
 │       ├── accounts/page.tsx        ← SCR-013
-│       └── transactions/page.tsx    ← SCR-014
+│       └── audit-log/page.tsx       ← SCR-014
 ├── components/
 │   ├── ui/                          ← shadcn/ui (auto-generated)
 │   ├── app-shell.tsx
