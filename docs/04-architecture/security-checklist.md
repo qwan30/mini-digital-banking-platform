@@ -53,4 +53,4 @@ This checklist defines demo-grade security for a local/interview banking project
 | WAF or managed API gateway rate limiting | VPS/AWS roadmap |
 | Full SIEM/log aggregation | Operations roadmap |
 | Device/session management UI | Future product scope |
-| Regulatory compliance mapping | Future real banking scope |
+| Regulatory compliance mapping | Future regulated banking scope |

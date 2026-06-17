@@ -1,172 +1,132 @@
-# Mini Digital Banking Platform — Frontend
+# Mini Digital Banking Platform Frontend
 
-A production-quality, mobile-first Next.js web app that consumes all Phase 1 backend APIs. Follows the Revolut-inspired design system defined in `DESIGN.md`.
+A customer-facing Next.js web app for Mini Digital Banking Platform. The current frontend covers public auth, protected customer dashboard, accounts, deposit, withdraw, transfer, profile, transaction history, unit/component tests, and Playwright browser checks. Backend admin APIs exist, but frontend admin routes are not present in current source.
 
----
+UI behavior, screen inventory, and contract rules are documented under `docs/08-ui-ux/`.
 
 ## Tech Stack
 
 | Layer | Technology |
-|---|---|
-| Framework | Next.js 16 (App Router) |
+| --- | --- |
+| Framework | Next.js 16.2.4 App Router |
 | Language | TypeScript 5 |
-| UI | shadcn/ui (New York) · Tailwind CSS v4 |
-| State | Zustand (auth) · TanStack Query (server state) |
-| Forms | React Hook Form + Zod |
+| UI | Tailwind CSS v4, shadcn/base UI primitives, lucide-react |
+| State | Zustand auth store, TanStack Query server state |
+| Forms | React Hook Form and Zod |
 | Tables | TanStack Table |
 | Charts | Recharts |
-| Animations | Motion (Framer Motion) |
-| Testing | Vitest + React Testing Library · Playwright |
+| Animations | Motion |
+| Testing | Vitest, React Testing Library, Playwright |
 
----
+## API Scope
+
+The frontend consumes the customer-facing Phase 1 API shape through typed clients in `src/api/`. Backend refresh/logout endpoints exist; current frontend auth client coverage is login/register.
+
+| Client | Current coverage |
+| --- | --- |
+| `src/api/auth.api.ts` | Login and register |
+| `src/api/account.api.ts` | List/create/detail accounts, deposit, withdraw |
+| `src/api/transaction.api.ts` | Transaction history and transfer with `X-Idempotency-Key` |
+| `src/api/client.ts` | Axios base URL, bearer token attachment, correlation ID |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js ≥ 20
-- Backend API running at `http://localhost:8080` (see `app/backend/README.md`)
+- Node.js 20+
+- Backend API running at `http://localhost:8080/api/v1`
 
 ### Setup
 
-```bash
+```powershell
 cd app/frontend
 npm install
-cp .env.example .env.local   # verify NEXT_PUBLIC_API_BASE_URL
 ```
+
+Set `NEXT_PUBLIC_API_BASE_URL` when you need a non-default backend URL.
 
 ### Development
 
-```bash
+```powershell
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open `http://localhost:3000`.
 
 ### Build
 
-```bash
+```powershell
 npm run build
 npm start
 ```
 
----
-
 ## Testing
 
-### Unit & Component Tests
+```powershell
+# Unit and component tests
+npm.cmd test -- --run
 
-```bash
-npm test              # watch mode
-npx vitest run        # single run
+# Lint, type check, and production build
+npm.cmd run lint
+npx.cmd tsc --noEmit
+npm.cmd run build
+
+# Mocked Playwright flows
+npm.cmd run test:e2e
+
+# Real-stack Playwright, when Docker/backend/frontend are running as documented
+npm.cmd run test:e2e:real
 ```
-
-### E2E Tests (Playwright)
-
-```bash
-npx playwright install --with-deps
-npm run test:e2e
-```
-
-> E2E tests expect both the frontend dev server and backend to be running.
-
----
 
 ## Docker
 
-### Build Image
-
-```bash
-docker build -t minibank-frontend .
-```
-
-### Run Container
-
-```bash
-docker run -p 3000:3000 \
-  -e NEXT_PUBLIC_API_BASE_URL=http://host.docker.internal:8080/api/v1 \
-  minibank-frontend
-```
-
-### Full Stack (from repo root)
-
-```bash
+```powershell
+# Full stack from repository root
 docker compose up --build
 ```
 
-This starts Postgres, the backend API, and the frontend together.
+This starts PostgreSQL, the backend API, and the frontend together.
 
----
+## Current Route Inventory
+
+| Route file | Purpose |
+| --- | --- |
+| `src/app/page.tsx` | Public root route |
+| `src/app/(auth)/login/page.tsx` | Login |
+| `src/app/(auth)/register/page.tsx` | Registration |
+| `src/app/dashboard/page.tsx` | Customer dashboard |
+| `src/app/(protected)/accounts/page.tsx` | Account list |
+| `src/app/(protected)/accounts/new/page.tsx` | New account form |
+| `src/app/(protected)/accounts/[accountId]/page.tsx` | Account detail and history |
+| `src/app/(protected)/deposit/[accountId]/page.tsx` | Deposit |
+| `src/app/(protected)/withdraw/[accountId]/page.tsx` | Withdraw |
+| `src/app/(protected)/transfer/page.tsx` | Transfer |
+| `src/app/(protected)/profile/page.tsx` | Profile |
+
+There is no `src/app/(admin)` route group in current source.
 
 ## Project Structure
 
-```
+```text
 src/
-├── api/                    # Axios API modules
-│   ├── client.ts           # Axios instance with interceptors
-│   ├── auth.api.ts         # Auth endpoints
-│   ├── account.api.ts      # Account endpoints
-│   └── transaction.api.ts  # Transaction endpoints
-├── app/
-│   ├── (auth)/             # Public routes: login, register
-│   ├── (protected)/        # Auth-guarded routes
-│   │   ├── accounts/       # Account list & detail
-│   │   ├── dashboard/      # Dashboard
-│   │   ├── deposit/        # Deposit flow
-│   │   ├── withdraw/       # Withdraw flow
-│   │   ├── transfer/       # 3-step transfer flow
-│   │   └── profile/        # User profile
-│   ├── error.tsx           # Global error boundary
-│   ├── not-found.tsx       # 404 page
-│   ├── globals.css         # Design tokens & theme
-│   └── layout.tsx          # Root layout
-├── components/
-│   ├── ui/                 # shadcn/ui primitives
-│   ├── account-card.tsx    # Account summary card
-│   ├── animated-balance.tsx
-│   ├── balance-chart.tsx   # Recharts area chart
-│   ├── page-transition.tsx # Route animation wrapper
-│   ├── providers.tsx       # TanStack Query + Toaster
-│   ├── transaction-detail.tsx
-│   ├── transactions-table.tsx
-│   └── transfer-form.tsx   # 3-step transfer form
-├── hooks/
-│   ├── useAccounts.ts      # Query hooks + mutations
-│   ├── useTransactions.ts  # Transaction history hook
-│   └── useTransfer.ts      # Transfer mutation + idempotency
-├── lib/
-│   ├── animations.ts       # Motion presets
-│   ├── error-messages.ts   # Error code → user message
-│   ├── format.ts           # Amount/date formatting
-│   ├── schemas/            # Zod schemas
-│   └── utils.ts            # cn() helper
-├── store/
-│   └── auth.store.ts       # Zustand auth state
-└── types/                  # TypeScript type definitions
+  api/          typed API clients and Axios setup
+  app/          Next.js App Router routes
+  components/   UI primitives and banking workflow components
+  hooks/        TanStack Query hooks for accounts, transactions, and transfer
+  lib/          schemas, formatting, error handling, and utilities
+  store/        Zustand auth state
+  types/        shared TypeScript models
+e2e/            Playwright specs
 ```
-
----
-
-## Design System
-
-All colors, fonts, spacing, and component variants follow `DESIGN.md`:
-
-- **Colors:** Revolut dark palette with teal accent
-- **Typography:** Plus Jakarta Sans (display), Inter (body), JetBrains Mono (amounts)
-- **Buttons:** Pill-shaped, zero shadows
-- **Dark mode:** Full support via `next-themes`
-
-See `docs/UI/` for detailed wireframes and specifications.
-
----
 
 ## Scripts
 
 | Script | Description |
-|---|---|
-| `npm run dev` | Start dev server (port 3000) |
+| --- | --- |
+| `npm run dev` | Start dev server |
 | `npm run build` | Production build |
 | `npm start` | Start production server |
 | `npm run lint` | ESLint check |
-| `npm test` | Vitest unit/component tests |
+| `npm test` | Vitest watch mode |
 | `npm run test:e2e` | Playwright E2E tests |
+| `npm run test:e2e:real` | Real-stack Playwright config |

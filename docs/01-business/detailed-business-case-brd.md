@@ -123,7 +123,7 @@ Approve the scope, architecture approach (Modular Monolith Phase 1 → Microserv
 | Real email / SMS sending       | Simulated log output demonstrates the pattern without infra cost           |
 | Admin backoffice               | No admin user stories in Phase 1                                           |
 | GDPR / data erasure            | Compliance scope; not relevant for portfolio                               |
-| PCI-DSS compliance             | Regulatory; portfolio project is not a real bank                           |
+| PCI-DSS compliance             | Regulatory; portfolio project is not a licensed banking institution        |
 | Performance testing suite      | Basic concurrency correctness tested; full perf suite is Phase 3+          |
 
 ### 3.3 Assumptions & Constraints

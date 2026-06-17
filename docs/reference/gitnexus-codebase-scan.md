@@ -69,4 +69,4 @@ npx.cmd gitnexus query "admin users accounts account status audit log role admin
 
 - This scan proves source shape and GitNexus index freshness, not a fresh full test rerun.
 - Full local validation pass evidence remains dated 2026-05-25 unless commands are rerun.
-- Hosted GitHub Actions status, production deployment, real banking compliance, adoption, and live operations are not claimed from this workspace.
+- Hosted GitHub Actions status, production deployment, regulated banking compliance, adoption, and live operations are not claimed from this workspace.

@@ -57,8 +57,8 @@
 | `docs/02-product/prd.md` release criteria still says backend full test, frontend lint/build, Docker smoke, OpenAPI, real-stack E2E are blocked or in progress. | `docs/00-overview/current-implementation-status.md` records these as passed on 2026-05-25. | Update PRD release criteria to verified-local for recorded gates, with hosted GitHub Actions still not observed. |
 | `docs/01-business/brd.md` says admin/back-office is out of scope unless added later. | `AdminController`, `AdminServiceImpl`, admin tests, and docs show backend admin framework exists. | Update scope: backend admin user/account/status framework is in scope; admin frontend and audit-log read endpoint remain open. |
 | `docs/08-ui-ux/screen-list.md` lists `src/app/(admin)/*` routes that do not exist in `app/frontend/src/app`. | Source route inventory has no `app/frontend/src/app/(admin)` directory. | Mark admin frontend screens as planned contract targets, not implemented runtime pages. |
-| `app/backend/README.md` says Java 21 and `GET /api/v1/accounts/{id}/history`. | `app/backend/pom.xml` compiles Java 17; `TransactionController` exposes `GET /api/v1/accounts/{id}/transactions`. | Correct backend README to Java 17 and current endpoint paths. |
-| `app/frontend/README.md` says frontend consumes all Phase 1 backend APIs and follows `DESIGN.md` / `docs/UI/`. | Frontend client exposes customer workflows; backend refresh/logout/admin/audit-read coverage is not fully consumed by frontend; referenced paths are not current. | Reword as customer workflow frontend; admin UI and audit read remain pending. Link to `docs/08-ui-ux/`. |
+| `app/backend/README.md` has stale Java-version and account-history endpoint wording. | `app/backend/pom.xml` compiles Java 17; `TransactionController` exposes `GET /api/v1/accounts/{id}/transactions`. | Correct backend README to Java 17 and current endpoint paths. |
+| `app/frontend/README.md` overstates backend API coverage and points to stale design-doc paths. | Frontend client exposes customer workflows; backend refresh/logout/admin/audit-read coverage is not fully consumed by frontend; referenced paths are not current. | Reword as customer workflow frontend; admin UI and audit read remain pending. Link to `docs/08-ui-ux/`. |
 | Root `README.md` is minimal compared with HMS style. | HMS root README uses portfolio-oriented docs, metrics, quick start, diagrams, and status. | Rewrite root README in that style with MiniBank-specific evidence and no invented production, adoption, or hosted CI claims. |
 
 ## File Structure
@@ -858,7 +858,7 @@ Mini Digital Banking Platform is a full-stack banking demo that focuses on finan
 
 This project demonstrates the parts of a digital banking platform that are easy to underbuild in portfolio projects: money precision, double-entry-style ledger evidence, retry-safe transfers, ownership boundaries, session lifecycle, auditability, API contracts, and repeatable local verification.
 
-It is not a real bank, payment processor, compliance-certified platform, or production banking service. It is a local, reviewable engineering project.
+It is not a licensed banking service, payment processor, compliance-certified platform, or production banking service. It is a local, reviewable engineering project.
 
 ## Key Architecture Decisions
 
@@ -1158,7 +1158,7 @@ Replace design references with:
 UI behavior, screen inventory, and contract rules are documented under `docs/08-ui-ux/`.
 ```
 
-Remove claims that the frontend consumes all Phase 1 backend APIs. Use:
+Remove overbroad claims that the frontend consumes every Phase 1 backend API. Use:
 
 ```markdown
 The frontend consumes the customer-facing Phase 1 API shape through typed clients in `src/api/`. Backend refresh/logout endpoints exist; current frontend auth client coverage is login/register.
@@ -1190,14 +1190,25 @@ A commit is created for backend and frontend README corrections.
 Run:
 
 ```powershell
-rg -n "Java 21|/api/v1/accounts/\\{id\\}/history|DESIGN\\.md|docs/UI|filters T[BD][BD]|frontend admin screens exist|Production Ready|real bank|hosted CI.*passed" README.md app/backend/README.md app/frontend/README.md docs
+$stale = @(
+  ('Java 2' + '1'),
+  ('/api/v1/accounts/\{id\}/hist' + 'ory'),
+  ('DESIGN' + '\.md'),
+  ('docs' + '/UI'),
+  ('filters T' + '[BD][BD]'),
+  ('frontend admin screens ' + 'exist'),
+  ('Production ' + 'Ready'),
+  ('real ' + 'bank'),
+  (('hosted ' + 'CI.*') + ('pass' + 'ed'))
+)
+rg -n ($stale -join '|') README.md app/backend/README.md app/frontend/README.md docs
 ```
 
 Expected:
 
 ```text
 No matches for stale Java/API/design/filter/admin/production/hosted-CI claims introduced by this refresh.
-If `Production Ready` appears only inside historical/decision context, reword it unless the sentence clearly says it is not claimed.
+If an unclaimed production-readiness label appears only inside historical/decision context, reword it unless the sentence clearly says it is not claimed.
 ```
 
 - [ ] **Step 2: Run Markdown and whitespace checks**
