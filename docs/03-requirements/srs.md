@@ -4,7 +4,7 @@
 |---|---|
 | Project | Mini Digital Banking Platform |
 | Status | In Review |
-| Last updated | 2026-06-16 |
+| Last updated | 2026-06-17 |
 
 ## System Boundary
 

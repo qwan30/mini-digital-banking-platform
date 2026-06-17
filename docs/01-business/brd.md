@@ -5,7 +5,7 @@
 | Project | Mini Digital Banking Platform |
 | Version | 0.1 |
 | Status | In Review |
-| Last updated | 2026-06-16 |
+| Last updated | 2026-06-17 |
 
 ## 1. Executive Summary
 
@@ -77,6 +77,6 @@ The project is a reviewable engineering demo. It does not claim licensed banking
 
 ## 6. Assumptions
 
-- This document describes the current repo state as of the 2026-06-16 source documentation refresh.
+- This document describes the current repo state as of the 2026-06-17 source documentation refresh.
 - Financial compliance statements require human/legal review and are not asserted here.
 - Existing detailed numbered docs remain useful references, while `docs/README.md`, this folder structure, current implementation status, and the test matrix are the navigation layer.

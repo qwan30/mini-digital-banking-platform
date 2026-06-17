@@ -6,7 +6,7 @@
 | Base URL | `http://localhost:8080/api/v1` |
 | Auth | Bearer JWT except public auth endpoints |
 | Status | Aligned for implemented backend/customer frontend contract; admin frontend and audit read API remain planned |
-| Last updated | 2026-06-16 |
+| Last updated | 2026-06-17 |
 
 ## Headers
 

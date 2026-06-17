@@ -4,7 +4,7 @@
 | --- | --- |
 | Project | Mini Digital Banking Platform |
 | Status | Source-of-truth roadmap with current implementation status |
-| Last updated | 2026-06-16 |
+| Last updated | 2026-06-17 |
 | Audience | Product, developer, reviewer, maintainer, handover reader |
 
 ## Purpose
@@ -15,7 +15,7 @@ This roadmap is the main navigation document for turning the docs into implement
 
 **Phase 1 local verification complete with documented follow-ups.**
 
-The latest full local validation pass is recorded on 2026-05-25 in [current-implementation-status.md](current-implementation-status.md). The 2026-06-16 refresh verified GitNexus/source shape and refreshed documentation claims without rerunning the full backend, frontend, Docker, or browser gates.
+The latest full local validation pass is recorded on 2026-05-25 in [current-implementation-status.md](current-implementation-status.md). The 2026-06-17 refresh verified GitNexus/source shape and refreshed documentation claims without rerunning the full backend, frontend, Docker, or browser gates.
 
 ## Completion Model
 

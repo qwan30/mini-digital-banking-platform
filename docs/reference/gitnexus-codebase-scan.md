@@ -1,6 +1,6 @@
 # GitNexus Codebase Scan
 
-**Status:** code-intelligence snapshot for committed `HEAD` plus source metrics refreshed on 2026-06-16.
+**Status:** code-intelligence snapshot for committed `HEAD` plus source metrics refreshed on 2026-06-17.
 **Primary source:** GitNexus index for `mini-digital-banking-platform`, verified with source, config, and test inventories.
 
 ## 1. GitNexus Index
@@ -8,11 +8,11 @@
 | Field | Current value |
 | --- | --- |
 | Repository | `D:\projects\mini-digital-banking-platform` |
-| Indexed commit | `d855dc4b9618b0492582a60facefc99836bc576d` |
-| Index freshness | Up to date with current commit on 2026-06-16 |
-| Indexed files | 1,509 |
-| Graph nodes | 7,319 |
-| Graph edges | 11,674 |
+| Indexed commit | Current `HEAD` at the 2026-06-17 `npx.cmd gitnexus status` check |
+| Index freshness | Up to date after `npx.cmd gitnexus analyze . --index-only` |
+| Indexed files | 1,514 |
+| Graph nodes | 7,437 |
+| Graph edges | 11,833 |
 | Clusters | 161 |
 | Execution flows | 225 |
 | Embeddings | 0 |

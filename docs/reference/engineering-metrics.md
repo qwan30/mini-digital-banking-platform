@@ -1,6 +1,6 @@
 # Engineering Metrics Reference
 
-**Status:** source-derived metrics reference for the 2026-06-16 documentation refresh.
+**Status:** source-derived metrics reference for the 2026-06-17 documentation refresh.
 
 Use this file for README, portfolio, and review metrics only when the metric source is listed. Do not present targets, future work, or dated test results as freshly rerun evidence.
 
@@ -20,7 +20,7 @@ Use this file for README, portfolio, and review metrics only when the metric sou
 | Frontend unit gate | Dated evidence | `docs/00-overview/current-implementation-status.md` | Passed on 2026-05-25: 13 files, 69 tests |
 | Mocked Playwright gate | Dated evidence | `docs/00-overview/current-implementation-status.md` | Passed on 2026-05-25: 9 tests |
 | Docker Compose smoke | Dated evidence | `docs/00-overview/current-implementation-status.md` | Passed on 2026-05-25 with PostgreSQL, backend, and frontend healthy |
-| GitNexus graph size | Current verified | `npx.cmd gitnexus status`, `mcp__gitnexus.list_repos` | 1,509 files, 7,319 nodes, 11,674 edges, 161 clusters, 225 flows |
+| GitNexus graph size | Current verified | `npx.cmd gitnexus status`, `mcp__gitnexus.list_repos` | 1,514 files, 7,437 nodes, 11,833 edges, 161 clusters, 225 flows |
 
 ## Maintenance
 

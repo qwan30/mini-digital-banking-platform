@@ -5,7 +5,7 @@
 | Product | Mini Digital Banking Platform |
 | Version | 0.1 |
 | Status | In Review |
-| Last updated | 2026-06-16 |
+| Last updated | 2026-06-17 |
 
 ## Product Goals
 

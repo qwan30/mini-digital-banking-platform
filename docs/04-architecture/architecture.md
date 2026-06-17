@@ -6,7 +6,7 @@
 | Backend | Spring Boot 3.3.x, Java 17 compile target |
 | Frontend | Next.js 16, React 19, TypeScript |
 | Database | PostgreSQL 15 with Flyway |
-| Last updated | 2026-06-16 |
+| Last updated | 2026-06-17 |
 
 ## Overview
 
@@ -29,7 +29,7 @@ The architecture keeps domain logic independent from Spring/JPA, while applicati
 | Method-level controller mappings | 15 | controller mapping scan |
 | Flyway migrations | 7 | `app/backend/infrastructure/src/main/resources/db/migration` |
 | Frontend page files | 11 | `app/frontend/src/app` |
-| GitNexus graph | 7,319 nodes / 11,674 edges / 225 flows | [../reference/gitnexus-codebase-scan.md](../reference/gitnexus-codebase-scan.md) |
+| GitNexus graph | 7,437 nodes / 11,833 edges / 225 flows | [../reference/gitnexus-codebase-scan.md](../reference/gitnexus-codebase-scan.md) |
 
 ## Quality Attribute Decisions
 

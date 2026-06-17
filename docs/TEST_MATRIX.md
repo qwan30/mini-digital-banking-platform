@@ -4,7 +4,7 @@ This file maps product behavior to proof. Detailed testing strategy remains in
 `docs/09-testing/test-plan.md`; current pass/fail evidence remains in
 `docs/00-overview/current-implementation-status.md`.
 
-Source-derived metric and GitNexus evidence for the 2026-06-16 documentation
+Source-derived metric and GitNexus evidence for the 2026-06-17 documentation
 refresh is recorded in `docs/reference/`. It proves current source shape, not a
 fresh rerun of the 2026-05-25 validation gates.
 
@@ -25,7 +25,7 @@ fresh rerun of the 2026-05-25 validation gates.
 | Behavior | Contract | Unit | Integration | E2E | Platform | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Documentation control and handover path | `docs/README.md`, `docs/00-overview/master-roadmap.md` | n/a | n/a | n/a | yes | verified | Structured docs and roadmap exist; current status records link-check evidence. |
-| Source-derived reference evidence | `docs/reference/README.md` | n/a | n/a | n/a | yes | verified | GitNexus/source metrics were refreshed on 2026-06-16 for repository status, engineering metrics, and code-scan anchors. |
+| Source-derived reference evidence | `docs/reference/README.md` | n/a | n/a | n/a | yes | verified | GitNexus/source metrics were refreshed on 2026-06-17 for repository status, engineering metrics, and code-scan anchors. |
 | Auth register/login/refresh/logout | `docs/05-api/api-contract.md`, `docs/03-requirements/srs.md` | yes | yes | no | no | verified | Auth service/controller/security tests cover real refresh token issuance, rotation, invalid-token 401, and logout revocation; `MigrationSmokeIT` proves `refresh_tokens`. |
 | Account create/list/detail with ownership | `docs/05-api/api-contract.md`, `docs/01-business/business-rules.md` | yes | partial | mocked | no | verified | Backend account controller/application tests and frontend API contract tests cover account type create/list alignment; mocked E2E uses current account envelopes. |
 | Deposit and withdraw | `docs/07-flows/end-to-end-business-flow.md`, `docs/05-api/api-contract.md` | yes | partial | mocked + real-stack | yes | verified | Transaction domain/application tests, mocked Playwright deposit/withdraw checks, Docker smoke, and real-stack Playwright money movement pass. |

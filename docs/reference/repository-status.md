@@ -1,6 +1,6 @@
 # Repository Status
 
-**Status refresh:** 2026-06-16.
+**Status refresh:** 2026-06-17.
 **Scope:** Git state, GitNexus index state, source-derived metrics, release-readiness label, and validation evidence.
 
 ## Current Git State
@@ -8,7 +8,7 @@
 | Check | Result |
 | --- | --- |
 | Branch | `master` |
-| HEAD at refresh | `d855dc4` |
+| HEAD at refresh | Current docs refresh branch head; verify with `git log -1 --oneline` because each committed docs correction advances `HEAD`. |
 | HEAD subject at refresh | `demo to update` |
 | Remote | `https://github.com/thanhquan3010/mini-digital-banking-platform.git` |
 | Working tree at refresh | Existing unrelated dirt was present before this docs execution: `reference/microservice-fintech` and `.codegraph/`. Preserve unrelated local changes. |
@@ -18,11 +18,11 @@
 | Check | Result |
 | --- | --- |
 | Repository | `D:\projects\mini-digital-banking-platform` |
-| Indexed commit | `d855dc4b9618b0492582a60facefc99836bc576d` |
-| Freshness | Up to date on 2026-06-16 |
-| Indexed files | 1,509 |
-| Graph nodes | 7,319 |
-| Graph edges | 11,674 |
+| Indexed commit | Current `HEAD` at the 2026-06-17 `npx.cmd gitnexus status` check |
+| Freshness | Up to date on 2026-06-17 after `npx.cmd gitnexus analyze . --index-only` |
+| Indexed files | 1,514 |
+| Graph nodes | 7,437 |
+| Graph edges | 11,833 |
 | Clusters | 161 |
 | Execution flows | 225 |
 | Embeddings | 0 |

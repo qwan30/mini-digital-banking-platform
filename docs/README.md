@@ -1,6 +1,6 @@
 # Mini Digital Banking Platform Documentation
 
-**Status refresh:** 2026-06-16.
+**Status refresh:** 2026-06-17.
 **Validation baseline:** full local evidence remains dated 2026-05-25 unless a command table states otherwise.
 
 This folder is the source-of-truth documentation set for the Mini Digital Banking Platform. It covers business intent, product scope, requirements, architecture, API contracts, database shape, UI behavior, testing evidence, deployment, operations, handover, and source-derived reference evidence.

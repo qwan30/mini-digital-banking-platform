@@ -2,7 +2,7 @@
 
 Mini Digital Banking Platform is a source-backed fintech portfolio project built with a Spring Boot modular monolith, PostgreSQL/Flyway, and a Next.js customer frontend. It focuses on the parts that are easy to underbuild in demo banking systems: decimal money handling, immutable transaction evidence, retry-safe transfers, ownership boundaries, refresh-token lifecycle, admin status controls, audit writes, and handover-ready validation evidence.
 
-> **Status as of 2026-06-16**
+> **Status as of 2026-06-17**
 >
 > Phase 1 local verification is complete with documented follow-ups.
 >
@@ -88,7 +88,7 @@ graph LR
 | Backend test files | 45 | Source inventory |
 | Frontend unit/component tests | 13 files | Source inventory |
 | Playwright specs | 4 | `app/frontend/e2e` |
-| GitNexus graph | 7,319 nodes / 11,674 edges / 225 flows | [GitNexus Scan](docs/reference/gitnexus-codebase-scan.md) |
+| GitNexus graph | 7,437 nodes / 11,833 edges / 225 flows | [GitNexus Scan](docs/reference/gitnexus-codebase-scan.md) |
 
 ## Project Structure
 
