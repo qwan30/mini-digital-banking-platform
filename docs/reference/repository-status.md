@@ -8,8 +8,8 @@
 | Check | Result |
 | --- | --- |
 | Branch | `master` |
-| HEAD at refresh | Current docs refresh branch head; verify with `git log -1 --oneline` because each committed docs correction advances `HEAD`. |
-| HEAD subject at refresh | `demo to update` |
+| HEAD at refresh | Current docs refresh branch head at validation time; verify with `git log -1 --oneline`. |
+| HEAD subject at refresh | Documentation refresh commit sequence; verify with `git log -1 --pretty=%s`. |
 | Remote | `https://github.com/thanhquan3010/mini-digital-banking-platform.git` |
 | Working tree at refresh | Existing unrelated dirt was present before this docs execution: `reference/microservice-fintech` and `.codegraph/`. Preserve unrelated local changes. |
 
